@@ -1,0 +1,128 @@
+"""Map table-frame human hand trajectories onto the Unitree G1 (Isaac Lab fixed-base upper-body env).
+
+World frame of the Isaac Lab env: G1 pelvis at (0, 0, 0.75), yaw +90 deg -> robot faces +y, robot-left = -x.
+Human table frame: x forward, y left, z up, origin = saucer centre.
+
+Mapping (one similarity transform per episode, shared by hands AND objects so contacts stay consistent):
+    p_world = S_robot + s * R_wt @ (p_table - S_human)
+where S_* are the shoulder-centre points and s = G1 arm length / human arm length.
+Hand *shape* (finger joints relative to the wrist) is not scaled - dex-retargeting has its own scaling.
+
+Output <clip>_g1.npz:
+  t                (N,)          50 Hz time
+  joints_{right,left} (N,26,7)   OpenXR joints [x,y,z,qw,qx,qy,qz] in world
+  valid_{right,left}  (N,)       tracking available
+  blend_{right,left}  (N,)       0..1 weight vs. the robot's rest pose (smooth hand-in/hand-out)
+  meta (json): scale, mug/saucer/table placement, grasp/release times
+"""
+import sys, json, argparse
+import numpy as np
+from scipy.signal import savgol_filter
+from scipy.spatial.transform import Rotation as Rot
+
+PELVIS_W = np.array([0.0, 0.0, 0.75])
+R_WT = Rot.from_euler("z", 90, degrees=True).as_matrix()      # table/robot-local -> world
+SHOULDER_CENTRE_W = PELVIS_W + R_WT @ np.array([-0.004, 0.0, 0.292])
+G1_ARM = 0.378                                                 # shoulder -> wrist_yaw, straight (URDF)
+
+
+def wrist_frame(J, right):
+    """OpenXR wrist axes from 21 MediaPipe-order joints: +Y dorsal, +Z fingers->wrist, X = Y x Z."""
+    w, imcp, mmcp, pmcp = J[0], J[5], J[9], J[17]
+    z = w - mmcp; z /= np.linalg.norm(z)
+    vi, vp = imcp - w, pmcp - w
+    y = np.cross(vp, vi) if right else np.cross(vi, vp)
+    y -= (y @ z) * z; y /= np.linalg.norm(y)
+    x = np.cross(y, z)
+    return np.stack([x, y, z], 1)
+
+
+def to_openxr26(J, Rw):
+    """21 MediaPipe joints (world) + wrist rotation -> 26 OpenXR joints [pos, quat wxyz]."""
+    q = Rot.from_matrix(Rw).as_quat()[[3, 0, 1, 2]]
+    pts = [(J[0] + J[9]) / 2, J[0], J[1], J[2], J[3], J[4]]
+    for mcp in (5, 9, 13, 17):
+        pts += [J[0] + 0.25 * (J[mcp] - J[0]), J[mcp], J[mcp + 1], J[mcp + 2], J[mcp + 3]]
+    return np.concatenate([np.array(pts), np.tile(q, (26, 1))], 1)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("traj"); ap.add_argument("out")
+    ap.add_argument("--human-arm", type=float, default=0.57)
+    ap.add_argument("--cam-to-shoulder", type=float, nargs=3, default=[-0.08, 0.0, 0.0],
+                    help="offset from mean camera position to the human shoulder centre (table frame)")
+    ap.add_argument("--hz", type=float, default=50.0)
+    a = ap.parse_args()
+
+    d = np.load(a.traj); t = d["t"]; H = d["hands"]; C = d["cam_pos"]; S = json.loads(str(d["summary"]))
+    s = G1_ARM / a.human_arm
+    S_h = C.mean(0) + np.array(a.cam_to_shoulder)
+    M = lambda p: SHOULDER_CENTRE_W + s * (np.asarray(p) - S_h) @ R_WT.T     # table point(s) -> world
+
+    tn = np.arange(0, t[-1], 1.0 / a.hz); N = len(tn)
+    out = dict(t=tn)
+    # Goal correction: perception drift (head moving while the saucer is hidden) can leave the carried mug
+    # a few cm off the saucer. Warp the right hand smoothly between grasp and release so the mug lands on the
+    # saucer centre, then fade the correction out over 1 s after release.
+    warp = np.zeros((len(t), 3)); corr = None
+    if all(k in S for k in ("grasp_t", "release_t", "mug_offset", "palm_at_release")):
+        corr = -(np.array(S["palm_at_release"][:2]) + np.array(S["mug_offset"]))   # saucer is at the origin
+        g, r = S["grasp_t"], S["release_t"]
+        ss = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))
+        w = np.where(t <= r, ss((t - g) / max(r - g, 1e-3)), 1 - ss((t - r) / 1.0))
+        warp[:, :2] = w[:, None] * corr
+    for k, name in [(0, "right"), (1, "left")]:
+        X = H[:, k] + (warp[:, None, :] if k == 0 else 0)            # (T,21,3) table frame
+        ok = np.isfinite(X).all((1, 2))
+        valid = np.zeros(N, bool); Xi = np.full((N, 21, 3), np.nan)
+        if ok.sum() >= 2:
+            idx = np.where(ok)[0]
+            flat = X[ok].reshape(ok.sum(), -1)
+            Xi = np.stack([np.interp(tn, t[ok], flat[:, j]) for j in range(flat.shape[1])], 1).reshape(N, 21, 3)
+            # valid if the nearest original samples on both sides are valid and close in time
+            nxt = np.searchsorted(t[idx], tn); prv = np.clip(nxt - 1, 0, len(idx) - 1); nxt = np.clip(nxt, 0, len(idx) - 1)
+            valid = (tn >= t[idx[0]]) & (tn <= t[idx[-1]]) & ((t[idx][nxt] - t[idx][prv]) < 0.25)
+            w = max(5, int(a.hz * 0.3) | 1)
+            if valid.sum() > w:
+                Xi[valid] = savgol_filter(Xi[valid], w, 2, axis=0)
+        J = np.zeros((N, 26, 7)); J[..., 3] = 1
+        dorsal_z = []
+        for i in np.where(valid)[0]:
+            Jt = Xi[i]; Rt = wrist_frame(Jt, right=(k == 0)); dorsal_z.append(Rt[2, 1])
+            wrist_w = M(Jt[0]); Jw = wrist_w + (Jt - Jt[0]) @ R_WT.T      # hand shape unscaled
+            J[i] = to_openxr26(Jw, R_WT @ Rt)
+        # blend weight: ramps over 0.4 s at the edges of each valid run
+        dist = np.full(N, np.inf); last = -np.inf
+        for i in range(N):
+            last = tn[i] if not valid[i] else last; dist[i] = tn[i] - last
+        last = np.inf
+        for i in range(N - 1, -1, -1):
+            last = tn[i] if not valid[i] else last; dist[i] = min(dist[i], last - tn[i])
+        out[f"joints_{name}"] = J; out[f"valid_{name}"] = valid
+        out[f"blend_{name}"] = np.where(valid, np.clip(dist / 0.4, 0, 1), 0.0)
+        out[f"dorsal_up_frac_{name}"] = float(np.mean(np.array(dorsal_z) > 0)) if dorsal_z else 0.0
+
+    meta = dict(clip=a.traj.split("/")[-1].replace("_traj.npz", ""), scale=s, human_shoulder_table=S_h.tolist(),
+                saucer_w=M([0, 0, 0]).tolist(), table_top_z=float(M([0, 0, 0])[2]), source=S)
+    if "mug_xy" in S:
+        meta["mug_w"] = M([*S["mug_xy"], 0.0]).tolist()
+        meta["mug_height_scaled"] = s * S.get("mug_h", 0.1)
+    meta["release_correction_xy"] = None if corr is None else corr.tolist()
+    if "palm_at_grasp" in S:      # human palm centre at the grasp, mapped to world (used to seat the mug in the robot hand)
+        meta["palm_at_grasp_w"] = M(S["palm_at_grasp"]).tolist()
+    for e in ("grasp_t", "release_t"):
+        if e in S:
+            meta[e] = S[e]
+    meta["dorsal_up_frac"] = {n: out.pop(f"dorsal_up_frac_{n}") for n in ("right", "left")}
+    # suggested table: covers everything the hands/objects touch, near edge kept clear of the robot body
+    pts = [meta["saucer_w"]] + ([meta["mug_w"]] if "mug_w" in meta else [])
+    pts = np.array(pts)
+    meta["table_hint"] = dict(top_z=meta["table_top_z"], x_range=[float(pts[:, 0].min() - 0.35), float(pts[:, 0].max() + 0.35)],
+                              y_near=0.22, y_far=float(max(pts[:, 1].max() + 0.3, 0.7)))
+    np.savez_compressed(a.out, meta=json.dumps(meta), **out)
+    print(json.dumps({k: (np.round(v, 3).tolist() if isinstance(v, list) else v) for k, v in meta.items() if k != "source"}))
+
+
+if __name__ == "__main__":
+    main()

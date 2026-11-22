@@ -1,0 +1,426 @@
+[
+ {
+  "clip": "IMG_0832",
+  "steps": 507,
+  "sim_seconds": 10.120000000000001,
+  "wall_seconds": 35.3,
+  "right_wrist_track_err_mean": 0.0029282246250659227,
+  "right_wrist_track_err_p95": 0.0069643327966332404,
+  "mug_final": [
+   0.1589999943971634,
+   0.33000001311302185,
+   0.7120000123977661
+  ],
+  "saucer": [
+   0.157,
+   0.329,
+   0.7
+  ],
+  "mug_on_saucer_final_xy": 0.0012880581207390719,
+  "workspace_shift_xy": [
+   0.015,
+   0.12
+  ],
+  "mug_seat_shift_xy": 0.061549410407528565,
+  "grasp_centre_height": 0.057750034332275435,
+  "landing_err_iter0": 0.08394486878342661,
+  "landing_err_iter1": 0.0005514724656602651,
+  "carry_warp_xy": 0.08394486878342661,
+  "grasp_centre_to_mug_xy_at_grasp": 2.4490905161655974e-06,
+  "mug_to_saucer_xy_at_release": 0.00128805021977515
+ },
+ {
+  "clip": "IMG_0833",
+  "steps": 401,
+  "sim_seconds": 8.0,
+  "wall_seconds": 27.9,
+  "right_wrist_track_err_mean": 0.0028980656061321497,
+  "right_wrist_track_err_p95": 0.0051300520310178215,
+  "mug_final": [
+   0.1850000023841858,
+   0.328000009059906,
+   0.7120000123977661
+  ],
+  "saucer": [
+   0.183,
+   0.326,
+   0.7
+  ],
+  "mug_on_saucer_final_xy": 0.002923865044713349,
+  "workspace_shift_xy": [
+   0.046,
+   0.12
+  ],
+  "mug_seat_shift_xy": 0.07640777143376132,
+  "grasp_centre_height": 0.039256501197814986,
+  "landing_err_iter0": 0.10770048767791278,
+  "landing_err_iter1": 0.0030911885873650432,
+  "carry_warp_xy": 0.10770048767791278,
+  "grasp_centre_to_mug_xy_at_grasp": 1.4738326399310608e-06,
+  "mug_to_saucer_xy_at_release": 0.002923865044713349
+ },
+ {
+  "clip": "IMG_0834",
+  "steps": 547,
+  "sim_seconds": 10.92,
+  "wall_seconds": 37.7,
+  "right_wrist_track_err_mean": 0.037496622651815414,
+  "right_wrist_track_err_p95": 0.07333487085998057,
+  "mug_final": [
+   0.17299999296665192,
+   0.335999995470047,
+   0.7120000123977661
+  ],
+  "saucer": [
+   0.17,
+   0.339,
+   0.7
+  ],
+  "mug_on_saucer_final_xy": 0.0043680749736683235,
+  "workspace_shift_xy": [
+   0.017,
+   0.12
+  ],
+  "mug_seat_shift_xy": 0.06419894027769994,
+  "grasp_centre_height": 0.190953540802002,
+  "landing_err_iter0": 0.12215475928156072,
+  "landing_err_iter1": 0.024009499510653478,
+  "landing_err_iter2": 0.004790701678619469,
+  "carry_warp_xy": 0.142470623120273,
+  "grasp_centre_to_mug_xy_at_grasp": 2.7078997391072335e-06,
+  "mug_to_saucer_xy_at_release": 0.0043680543961921335
+ },
+ {
+  "clip": "IMG_0835",
+  "steps": 362,
+  "sim_seconds": 7.22,
+  "wall_seconds": 26.3,
+  "right_wrist_track_err_mean": 0.005282479804009199,
+  "right_wrist_track_err_p95": 0.01384965758770704,
+  "mug_final": [
+   0.22200000286102295,
+   0.35499998927116394,
+   0.7120000123977661
+  ],
+  "saucer": [
+   0.211,
+   0.35,
+   0.7
+  ],
+  "mug_on_saucer_final_xy": 0.011835183686856824,
+  "workspace_shift_xy": [
+   0.058,
+   0.12
+  ],
+  "mug_seat_shift_xy": 0.10396226737339224,
+  "grasp_centre_height": 0.03765027523040776,
+  "landing_err_iter0": 0.12147672413372947,
+  "landing_err_iter1": 0.006609988004865591,
+  "carry_warp_xy": 0.12147672413372947,
+  "grasp_centre_to_mug_xy_at_grasp": 1.2870325463154586e-06,
+  "mug_to_saucer_xy_at_release": 0.0118351564861725
+ },
+ {
+  "clip": "IMG_0836",
+  "steps": 354,
+  "sim_seconds": 7.0600000000000005,
+  "wall_seconds": 24.9,
+  "right_wrist_track_err_mean": 0.002490627346560359,
+  "right_wrist_track_err_p95": 0.006257063872180879,
+  "mug_final": [
+   0.125,
+   0.3230000138282776,
+   0.7120000123977661
+  ],
+  "saucer": [
+   0.124,
+   0.323,
+   0.7
+  ],
+  "mug_on_saucer_final_xy": 0.0005965582325483607,
+  "workspace_shift_xy": [
+   -0.033,
+   0.12
+  ],
+  "mug_seat_shift_xy": 0.08602023010362453,
+  "grasp_centre_height": 0.03935651779174809,
+  "landing_err_iter0": 0.10278950209083892,
+  "landing_err_iter1": 0.0005015573125076216,
+  "carry_warp_xy": 0.10278950209083892,
+  "grasp_centre_to_mug_xy_at_grasp": 1.0190632565354463e-05,
+  "mug_to_saucer_xy_at_release": 0.0005965582325483607
+ },
+ {
+  "clip": "IMG_0837",
+  "steps": 309,
+  "sim_seconds": 6.16,
+  "wall_seconds": 21.8,
+  "right_wrist_track_err_mean": 0.006391683127731085,
+  "right_wrist_track_err_p95": 0.01704347394406793,
+  "mug_final": [
+   0.12800000607967377,
+   0.2879999876022339,
+   0.7120000123977661
+  ],
+  "saucer": [
+   0.127,
+   0.287,
+   0.7
+  ],
+  "mug_on_saucer_final_xy": 0.0007835410805951898,
+  "workspace_shift_xy": [
+   -0.011,
+   0.072
+  ],
+  "mug_seat_shift_xy": 0.06044410286076944,
+  "grasp_centre_height": 0.034620928764343306,
+  "landing_err_iter0": 0.06424735051427603,
+  "landing_err_iter1": 0.0002748510462632995,
+  "carry_warp_xy": 0.06424735051427603,
+  "grasp_centre_to_mug_xy_at_grasp": 2.1708215172111522e-06,
+  "mug_to_saucer_xy_at_release": 0.0007835219712016434
+ },
+ {
+  "clip": "IMG_0838",
+  "steps": 627,
+  "sim_seconds": 12.52,
+  "wall_seconds": 43.1,
+  "right_wrist_track_err_mean": 0.008736100047826767,
+  "right_wrist_track_err_p95": 0.024241466820240018,
+  "mug_final": [
+   0.15700000524520874,
+   0.34700000286102295,
+   0.7120000123977661
+  ],
+  "saucer": [
+   0.15,
+   0.339,
+   0.7
+  ],
+  "mug_on_saucer_final_xy": 0.01019970815415827,
+  "workspace_shift_xy": [
+   0.004,
+   0.12
+  ],
+  "mug_seat_shift_xy": 0.0930498412954497,
+  "grasp_centre_height": 0.041643607616424605,
+  "landing_err_iter0": 0.09838510778093008,
+  "landing_err_iter1": 0.010160497224370617,
+  "carry_warp_xy": 0.09838510778093008,
+  "grasp_centre_to_mug_xy_at_grasp": 1.235293325407838e-06,
+  "mug_to_saucer_xy_at_release": 0.01019970815415827
+ },
+ {
+  "clip": "IMG_0839",
+  "steps": 437,
+  "sim_seconds": 8.72,
+  "wall_seconds": 30.1,
+  "right_wrist_track_err_mean": 0.005363405682146549,
+  "right_wrist_track_err_p95": 0.01948457425460219,
+  "mug_final": [
+   0.14100000262260437,
+   0.3319999873638153,
+   0.7120000123977661
+  ],
+  "saucer": [
+   0.14,
+   0.332,
+   0.7
+  ],
+  "mug_on_saucer_final_xy": 0.0010246505606522694,
+  "workspace_shift_xy": [
+   0.006,
+   0.12
+  ],
+  "mug_seat_shift_xy": 0.08192696261473097,
+  "grasp_centre_height": 0.03789942264556889,
+  "landing_err_iter0": 0.09862367203995687,
+  "landing_err_iter1": 0.0008735250344706721,
+  "carry_warp_xy": 0.09862367203995687,
+  "grasp_centre_to_mug_xy_at_grasp": 4.006350081908749e-06,
+  "mug_to_saucer_xy_at_release": 0.0010245760626568553
+ },
+ {
+  "clip": "IMG_0840",
+  "steps": 532,
+  "sim_seconds": 10.620000000000001,
+  "wall_seconds": 36.5,
+  "right_wrist_track_err_mean": 0.34882304072380066,
+  "right_wrist_track_err_p95": 0.8136949717998505,
+  "mug_final": [
+   0.03999999910593033,
+   0.3019999861717224,
+   0.7120000123977661
+  ],
+  "saucer": [
+   0.212,
+   0.265,
+   0.7
+  ],
+  "mug_on_saucer_final_xy": 0.17536347271597347,
+  "workspace_shift_xy": [
+   0.046,
+   0.084
+  ],
+  "mug_seat_shift_xy": 0.09529571750060632,
+  "grasp_centre_height": 0.10319213867187504,
+  "landing_err_iter0": 0.20139525841362027,
+  "landing_err_iter1": 0.18384763699408666,
+  "landing_err_iter2": 0.17638289037875446,
+  "landing_err_iter3": 0.17539280325540013,
+  "carry_warp_xy": 0.5615638332341489,
+  "grasp_centre_to_mug_xy_at_grasp": 3.96270024793921e-06,
+  "mug_to_saucer_xy_at_release": 0.17536347716163972
+ },
+ {
+  "clip": "IMG_0841",
+  "steps": 576,
+  "sim_seconds": 11.5,
+  "wall_seconds": 39.8,
+  "right_wrist_track_err_mean": 0.006821153685450554,
+  "right_wrist_track_err_p95": 0.02068073945119976,
+  "mug_final": [
+   0.1889999955892563,
+   0.33399999141693115,
+   0.7120000123977661
+  ],
+  "saucer": [
+   0.188,
+   0.333,
+   0.7
+  ],
+  "mug_on_saucer_final_xy": 0.0008150624904904397,
+  "workspace_shift_xy": [
+   0.046,
+   0.12
+  ],
+  "mug_seat_shift_xy": 0.006220933080078397,
+  "grasp_centre_height": 0.03379701375961308,
+  "landing_err_iter0": 0.05901641684014427,
+  "landing_err_iter1": 0.030271893304524525,
+  "landing_err_iter2": 0.00010980570625752623,
+  "carry_warp_xy": 0.051383181494931054,
+  "grasp_centre_to_mug_xy_at_grasp": 0.006624971516430378,
+  "mug_to_saucer_xy_at_release": 0.00081507165572649
+ },
+ {
+  "clip": "IMG_0842",
+  "steps": 477,
+  "sim_seconds": 9.52,
+  "wall_seconds": 33.2,
+  "right_wrist_track_err_mean": 0.004698274657130241,
+  "right_wrist_track_err_p95": 0.017731350706890192,
+  "mug_final": [
+   0.08799999952316284,
+   0.3610000014305115,
+   0.7120000123977661
+  ],
+  "saucer": [
+   0.087,
+   0.36,
+   0.7
+  ],
+  "mug_on_saucer_final_xy": 0.0013021108664801905,
+  "workspace_shift_xy": [
+   -0.015,
+   0.12
+  ],
+  "mug_seat_shift_xy": 0.10115048910145874,
+  "grasp_centre_height": 0.04316012859344487,
+  "landing_err_iter0": 0.10030955787983695,
+  "landing_err_iter1": 0.0010500768570546625,
+  "carry_warp_xy": 0.10030955787983695,
+  "grasp_centre_to_mug_xy_at_grasp": 2.7324438178766286e-07,
+  "mug_to_saucer_xy_at_release": 0.0013020911656579093
+ },
+ {
+  "clip": "IMG_0843",
+  "steps": 449,
+  "sim_seconds": 8.96,
+  "wall_seconds": 31.4,
+  "right_wrist_track_err_mean": 0.005007320083677769,
+  "right_wrist_track_err_p95": 0.01724055539816616,
+  "mug_final": [
+   0.0689999982714653,
+   0.33899998664855957,
+   0.7120000123977661
+  ],
+  "saucer": [
+   0.068,
+   0.338,
+   0.7
+  ],
+  "mug_on_saucer_final_xy": 0.0012187729867197956,
+  "workspace_shift_xy": [
+   -0.05,
+   0.12
+  ],
+  "mug_seat_shift_xy": 0.10519374531239324,
+  "grasp_centre_height": 0.04203097820281987,
+  "landing_err_iter0": 0.09596332824689172,
+  "landing_err_iter1": 0.0008725421856093707,
+  "carry_warp_xy": 0.09596332824689172,
+  "grasp_centre_to_mug_xy_at_grasp": 7.928776540211402e-06,
+  "mug_to_saucer_xy_at_release": 0.0012186542646044607
+ },
+ {
+  "clip": "IMG_0844",
+  "steps": 491,
+  "sim_seconds": 9.8,
+  "wall_seconds": 33.9,
+  "right_wrist_track_err_mean": 0.010586882010102272,
+  "right_wrist_track_err_p95": 0.09035933241248126,
+  "mug_final": [
+   0.06599999964237213,
+   0.22499999403953552,
+   0.7120000123977661
+  ],
+  "saucer": [
+   0.065,
+   0.224,
+   0.7
+  ],
+  "mug_on_saucer_final_xy": 0.0007969750705740746,
+  "workspace_shift_xy": [
+   -0.138,
+   0.12
+  ],
+  "mug_seat_shift_xy": 0.07593745887620146,
+  "grasp_centre_height": 0.026239740848541304,
+  "landing_err_iter0": 0.09453331538007619,
+  "landing_err_iter1": 0.0007335868480303568,
+  "carry_warp_xy": 0.09453331538007619,
+  "grasp_centre_to_mug_xy_at_grasp": 1.8243428030473297e-06,
+  "mug_to_saucer_xy_at_release": 0.0007969219116666258
+ },
+ {
+  "clip": "IMG_0846",
+  "steps": 769,
+  "sim_seconds": 15.36,
+  "wall_seconds": 53.8,
+  "right_wrist_track_err_mean": 0.019958246499300003,
+  "right_wrist_track_err_p95": 0.10259362012147916,
+  "mug_final": [
+   0.03700000047683716,
+   0.1679999977350235,
+   0.7120000123977661
+  ],
+  "saucer": [
+   0.032,
+   0.185,
+   0.7
+  ],
+  "mug_on_saucer_final_xy": 0.01815501783365617,
+  "workspace_shift_xy": [
+   -0.129,
+   0.12
+  ],
+  "mug_seat_shift_xy": 0.10549246650784184,
+  "grasp_centre_height": 0.09126185178756718,
+  "landing_err_iter0": 0.08304509602776866,
+  "landing_err_iter1": 0.0031279113705573957,
+  "carry_warp_xy": 0.08304509602776866,
+  "grasp_centre_to_mug_xy_at_grasp": 1.5287313317458029e-06,
+  "mug_to_saucer_xy_at_release": 0.018154999289203284
+ }
+]
