@@ -53,6 +53,8 @@ def main():
     ap.add_argument("--cam-to-shoulder", type=float, nargs=3, default=[-0.08, 0.0, 0.0],
                     help="offset from mean camera position to the human shoulder centre (table frame)")
     ap.add_argument("--hz", type=float, default=50.0)
+    ap.add_argument("--smooth", type=float, default=0.5, help="position smoothing window (s)")
+    ap.add_argument("--smooth-rot", type=float, default=0.6, help="wrist-rotation smoothing window (s)")
     a = ap.parse_args()
 
     d = np.load(a.traj); t = d["t"]; H = d["hands"]; C = d["cam_pos"]; S = json.loads(str(d["summary"]))
@@ -83,16 +85,27 @@ def main():
             # valid if the nearest original samples on both sides are valid and close in time
             nxt = np.searchsorted(t[idx], tn); prv = np.clip(nxt - 1, 0, len(idx) - 1); nxt = np.clip(nxt, 0, len(idx) - 1)
             valid = (tn >= t[idx[0]]) & (tn <= t[idx[-1]]) & ((t[idx][nxt] - t[idx][prv]) < 0.25)
-            w = max(5, int(a.hz * 0.3) | 1)
+            w = max(5, int(a.hz * a.smooth) | 1)
             if valid.sum() > w:
                 Xi[valid] = savgol_filter(Xi[valid], w, 2, axis=0)
         J = np.zeros((N, 26, 7)); J[..., 3] = 1
         dorsal_z = []
-        for i in np.where(valid)[0]:
-            Jt = Xi[i]; Rt = wrist_frame(Jt, right=(k == 0)); dorsal_z.append(Rt[2, 1])
+        vi = np.where(valid)[0]
+        Rts = np.array([wrist_frame(Xi[i], right=(k == 0)) for i in vi]) if len(vi) else np.zeros((0, 3, 3))
+        if len(vi) > 5:
+            # low-pass the wrist rotation: align quaternion signs, Savitzky-Golay per component, renormalise
+            qs = Rot.from_matrix(Rts).as_quat()
+            for j in range(1, len(qs)):
+                if qs[j] @ qs[j - 1] < 0:
+                    qs[j] = -qs[j]
+            wq = min(len(qs) - (1 - len(qs) % 2), max(5, int(a.hz * a.smooth_rot) | 1))
+            qs = savgol_filter(qs, wq, 2, axis=0); qs /= np.linalg.norm(qs, axis=1, keepdims=True)
+            Rts = Rot.from_quat(qs).as_matrix()
+        for i, Rt in zip(vi, Rts):
+            Jt = Xi[i]; dorsal_z.append(Rt[2, 1])
             wrist_w = M(Jt[0]); Jw = wrist_w + (Jt - Jt[0]) @ R_WT.T      # hand shape unscaled
             J[i] = to_openxr26(Jw, R_WT @ Rt)
-        # blend weight: ramps over 0.4 s at the edges of each valid run
+        # blend weight: ramps over 0.8 s at the edges of each valid run
         dist = np.full(N, np.inf); last = -np.inf
         for i in range(N):
             last = tn[i] if not valid[i] else last; dist[i] = tn[i] - last
@@ -100,7 +113,7 @@ def main():
         for i in range(N - 1, -1, -1):
             last = tn[i] if not valid[i] else last; dist[i] = min(dist[i], last - tn[i])
         out[f"joints_{name}"] = J; out[f"valid_{name}"] = valid
-        out[f"blend_{name}"] = np.where(valid, np.clip(dist / 0.4, 0, 1), 0.0)
+        out[f"blend_{name}"] = np.where(valid, np.clip(dist / 0.8, 0, 1), 0.0)   # 0.8 s hand-in/hand-out ramps
         out[f"dorsal_up_frac_{name}"] = float(np.mean(np.array(dorsal_z) > 0)) if dorsal_z else 0.0
 
     meta = dict(clip=a.traj.split("/")[-1].replace("_traj.npz", ""), scale=s, human_shoulder_table=S_h.tolist(),

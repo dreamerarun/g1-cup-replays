@@ -23,11 +23,18 @@ ap.add_argument("--out_dir", default="/mnt/ntfsdata/vda_humanoid/replays")
 ap.add_argument("--episodes", nargs="*", default=None, help="clip names, e.g. IMG_0832 (default: all)")
 ap.add_argument("--grasp", choices=["attach", "physics"], default="attach")
 ap.add_argument("--record", action="store_true", help="write an mp4 per episode (enables cameras)")
-ap.add_argument("--table_z", type=float, default=0.70, help="table-top height used for all episodes")
+ap.add_argument("--table_z", type=float, default=0.74, help="table-top height used for all episodes")
 ap.add_argument("--ws_shift", type=float, nargs=2, default=None,
                 help="(x, y) world shift of the whole workspace (hands + objects); default: automatic per episode "
                      "(mug-saucer midpoint to x=0.06, +12 cm forward but objects no further than y=0.36)")
 ap.add_argument("--res", type=int, nargs=2, default=[960, 540])
+ap.add_argument("--ws_y_max", type=float, default=0.32, help="auto workspace: furthest object distance in front of the pelvis (m)")
+ap.add_argument("--orient_cost", type=float, default=0.5,
+                help="IK wrist-orientation weight (Isaac Lab default 2.0; position weight is 8.0). Lower = favour hand position")
+ap.add_argument("--waist", choices=["pitch", "full", "locked"], default="pitch",
+                help="waist joints the IK may use: pitch = lean forward/back only (default), full = yaw/pitch/roll")
+ap.add_argument("--left", choices=["rest", "follow"], default="rest",
+                help="rest = keep the left arm at a natural rest pose; follow = copy the (idle) human left hand")
 ap.add_argument("--debug_marker", action="store_true", help="draw a green sphere at the mug's simulated position")
 AppLauncher.add_app_launcher_args(ap)
 args = ap.parse_args()
@@ -83,6 +90,21 @@ if args.record:
         prim_path="{ENV_REGEX_NS}/Robot/torso_link/ego_cam", update_period=0.0, height=360, width=640, data_types=["rgb"],
         spawn=sim_utils.PinholeCameraCfg(focal_length=12.0, horizontal_aperture=20.955, clipping_range=(0.05, 10.0)),
         offset=CameraCfg.OffsetCfg(pos=(0.12, 0.0, 0.42), rot=(0.887, 0.0, 0.462, 0.0), convention="world"))
+# Torso: the human barely moves the torso in this task; letting IK use waist yaw/roll made the G1 twist and roll
+# by 20-50 deg. Uncontrolled joints are held at their default (0).
+ik = cfg.actions.upper_body_ik
+if args.waist != "full":
+    ik.pink_controlled_joint_names = [n for n in ik.pink_controlled_joint_names if not n.startswith("waist")]
+    if args.waist == "pitch":
+        ik.pink_controlled_joint_names.append("waist_pitch_joint")
+    for task in ik.controller.variable_input_tasks:
+        if hasattr(task, "controlled_joints") and task.controlled_joints:
+            task.controlled_joints = [j for j in task.controlled_joints
+                                      if not j.startswith("waist") or (args.waist == "pitch" and j == "waist_pitch_joint")]
+if args.orient_cost is not None:
+    for task in ik.controller.variable_input_tasks:
+        if hasattr(task, "set_orientation_cost") and "wrist" in str(getattr(task, "frame", "")):
+            task.set_orientation_cost(args.orient_cost)
 cfg.terminations.object_dropping = None
 cfg.terminations.success = None
 cfg.episode_length_s = 120.0
@@ -114,6 +136,13 @@ def grasp_centre():
     return c
 left_mask = torch.tensor([n.startswith("left") for n in hand_names], device=dev)
 ORIGIN = env.scene.env_origins[0].cpu().numpy()
+# Joints left out of the IK are only weakly held by their actuators, so table contacts could spin the torso.
+# Hard-lock them with tight joint limits.
+if args.waist != "full":
+    lock = ["waist_yaw_joint", "waist_roll_joint"] + (["waist_pitch_joint"] if args.waist == "locked" else [])
+    ids = [robot.joint_names.index(n) for n in lock]
+    lim = robot.data.joint_pos_limits[:, ids].clone(); lim[..., 0] = -0.005; lim[..., 1] = 0.005
+    robot.write_joint_position_limit_to_sim(lim, joint_ids=ids)
 marker = None
 if args.debug_marker:
     from isaaclab.markers import VisualizationMarkers, VisualizationMarkersCfg
@@ -160,12 +189,14 @@ def run_episode(path):
         dxy = list(args.ws_shift)
     else:
         mw, sw = np.array(meta.get("mug_w", meta["saucer_w"])), np.array(meta["saucer_w"])
-        dxy = [0.06 - 0.5 * (mw[0] + sw[0]), min(0.12, 0.36 - max(mw[1], sw[1]))]
+        dxy = [0.06 - 0.5 * (mw[0] + sw[0]), min(0.12, args.ws_y_max - max(mw[1], sw[1]))]
     shift = np.array([dxy[0], dxy[1], args.table_z - meta["table_top_z"]])
     J = {s: D[f"joints_{s}"].copy() for s in ("left", "right")}
     for s in J:
         J[s][..., :3] += shift
-    W = {s: D[f"blend_{s}"] for s in ("left", "right")}
+    W = {s: D[f"blend_{s}"].copy() for s in ("left", "right")}
+    if args.left == "rest":
+        W["left"][:] = 0.0
     sauc = np.array(meta["saucer_w"]) + shift
     mug0 = np.array(meta.get("mug_w", [0.0, 0.3, meta["table_top_z"]])) + shift
     yaw = np.deg2rad(150.0)                       # handle toward robot-left/back, as in the clips

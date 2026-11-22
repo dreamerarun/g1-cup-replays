@@ -5,7 +5,7 @@ Table frame: origin = saucer centre on the table surface, +z up (table normal),
 
 Usage: python3 postprocess.py <perception.npz> <out.npz> [--saucer-diam 0.105]
 """
-import sys, json, argparse
+import sys, os, json, argparse
 import numpy as np
 from scipy.signal import savgol_filter
 from scipy.spatial.transform import Rotation as Rot, Slerp
@@ -119,6 +119,7 @@ def main():
     ap.add_argument("inp"); ap.add_argument("out")
     ap.add_argument("--saucer-diam", type=float, default=None, help="real saucer diameter (m); default: median estimate")
     ap.add_argument("--diam-ref", type=float, default=None, help="dataset-wide median diameter estimate to normalise to")
+    ap.add_argument("--vo", default=None, help="visual-odometry npz from vo.py (fills camera pose between anchors)")
     a = ap.parse_args()
     d = np.load(a.inp)
     t = d["t"]; T = len(t); K = d["K"]; table = d["table"].copy(); wall = d["wall"]
@@ -159,25 +160,69 @@ def main():
     sok = np.isfinite(sxyz).all(1) & good
     org = np.where(sok[:, None], sxyz, np.nan)
 
-    # camera pose in table frame for frames with everything
-    R_tc = np.full((T, 3, 3), np.nan); p_c = np.full((T, 3), np.nan)
-    for i in range(T):
-        if not (np.isfinite(n[i]).all() and np.isfinite(fwd[i]).all() and np.isfinite(org[i]).all()):
-            continue
+    # camera pose in table frame at ANCHOR frames: table plane + saucer centre (+ wall direction when seen)
+    def anchor_pose(i):
         z = n[i] / np.linalg.norm(n[i]); x = fwd[i] - (fwd[i] @ z) * z; x /= np.linalg.norm(x); y = np.cross(z, x)
         R_ct = np.stack([x, y, z], 1)                    # columns = table axes in camera coords
-        R_tc[i] = R_ct.T                                 # camera->table rotation
-        p_c[i] = -R_ct.T @ org[i]                        # camera position in table frame
-    ok = np.isfinite(p_c).all(1)
-    if ok.sum() < 2:
+        return R_ct.T, -R_ct.T @ org[i]                  # camera->table rotation, camera position in table frame
+    base = np.isfinite(n).all(1) & np.isfinite(fwd).all(1) & np.isfinite(org).all(1)
+    anchors = base & wok if (base & wok).sum() >= 3 else base      # prefer frames that also see the wall
+    if anchors.sum() < 2:
         raise SystemExit("not enough frames with table+saucer to define a table frame")
-    # interpolate / smooth camera trajectory
-    p_c = smooth(interp_nan(t, p_c), win * 2 + 1)
-    q = Rot.from_matrix(R_tc[ok]).as_quat()
-    sl = Slerp(t[ok], Rot.from_quat(q))
-    tq = np.clip(t, t[ok][0], t[ok][-1])
-    rv = sl(tq).as_rotvec(); rv = smooth(rv, win * 2 + 1)
-    R_tc = Rot.from_rotvec(rv).as_matrix()
+    R_tc = np.full((T, 3, 3), np.nan); p_c = np.full((T, 3), np.nan)
+    for i in np.where(anchors)[0]:
+        R_tc[i], p_c[i] = anchor_pose(i)
+    # robust anchors: drop anchors whose camera position jumps >4 cm from the median of their neighbours
+    ai = np.where(anchors)[0]
+    if len(ai) >= 5:
+        med = np.array([np.median(p_c[ai[max(0, k - 3):k + 4]], 0) for k in range(len(ai))])
+        bad = np.linalg.norm(p_c[ai] - med, axis=1) > 0.04
+        R_tc[ai[bad]] = np.nan; p_c[ai[bad]] = np.nan; anchors[ai[bad]] = False
+
+    vo_path = a.vo or ""
+    if vo_path and os.path.exists(vo_path):
+        # Fill between anchors with visual odometry (X_i = R X_{i-1} + t), integrated forward from the previous
+        # anchor and backward from the next one, blended by time so VO drift cannot accumulate.
+        V = np.load(vo_path); Rr, tr, vok = V["R_rel"], V["t_rel"] * sc[:, None], V["ok"]
+        ai = np.where(anchors)[0]
+        F_R, F_p, B_R, B_p = [np.full_like(R_tc, np.nan), np.full_like(p_c, np.nan)] * 2
+        F_R, F_p = R_tc.copy(), p_c.copy()
+        for i in range(ai[0] + 1, T):
+            if anchors[i]:
+                continue
+            Rm = Rr[i] if vok[i] else np.eye(3); tm = tr[i] if vok[i] else np.zeros(3)
+            F_R[i] = F_R[i - 1] @ Rm.T; F_p[i] = F_p[i - 1] - F_R[i - 1] @ Rm.T @ tm
+        B_R, B_p = R_tc.copy(), p_c.copy()
+        for i in range(ai[-1] - 1, -1, -1):
+            if anchors[i]:
+                continue
+            Rm = Rr[i + 1] if vok[i + 1] else np.eye(3); tm = tr[i + 1] if vok[i + 1] else np.zeros(3)
+            B_R[i] = B_R[i + 1] @ Rm; B_p[i] = B_R[i + 1] @ tm + B_p[i + 1]
+        for i in range(T):
+            if anchors[i]:
+                continue
+            prv = ai[ai < i]; nxt = ai[ai > i]
+            if len(prv) and len(nxt):
+                w = (t[i] - t[prv[-1]]) / (t[nxt[0]] - t[prv[-1]])
+                p_c[i] = (1 - w) * F_p[i] + w * B_p[i]
+                R_tc[i] = Slerp([0, 1], Rot.from_matrix([F_R[i], B_R[i]]))([w]).as_matrix()[0]
+            elif len(prv):
+                R_tc[i], p_c[i] = F_R[i], F_p[i]
+            else:
+                R_tc[i], p_c[i] = B_R[i], B_p[i]
+        rv = Rot.from_matrix(R_tc).as_rotvec()
+        p_c = smooth(p_c, win * 2 + 1); rv = smooth(np.unwrap(rv, axis=0), win * 2 + 1)
+        R_tc = Rot.from_rotvec(rv).as_matrix()
+        vo_used = True
+    else:
+        ok = np.isfinite(p_c).all(1)
+        p_c = smooth(interp_nan(t, p_c), win * 2 + 1)
+        q = Rot.from_matrix(R_tc[ok]).as_quat()
+        sl = Slerp(t[ok], Rot.from_quat(q))
+        tq = np.clip(t, t[ok][0], t[ok][-1])
+        rv = sl(tq).as_rotvec(); rv = smooth(rv, win * 2 + 1)
+        R_tc = Rot.from_rotvec(rv).as_matrix()
+        vo_used = False
 
     # ---------- 3. hands into table frame ----------
     H = np.full_like(hxyz, np.nan)
@@ -242,7 +287,7 @@ def main():
     summary = dict(frames=T, fps=round(float(fps), 2), scale_median=float(np.median(sc)),
                    saucer_diam_est=float(diam_est) if np.isfinite(diam_est) else None,
                    cam_height_mean=float(np.mean(cam_h)), cam_xy_mean=p_c[:, :2].mean(0).round(3).tolist(),
-                   wall_frac=float(wok.mean()), saucer_frac=float(sok.mean()),
+                   wall_frac=float(wok.mean()), saucer_frac=float(sok.mean()), anchor_frac=float(anchors.mean()), vo_used=vo_used,
                    right_valid=float(np.isfinite(H[:, 0, 0]).all(1).mean()),
                    left_valid=float(np.isfinite(H[:, 1, 0]).all(1).mean()), **events)
     np.savez_compressed(a.out, t=t, hands=H, cam_pos=p_c, cam_R=R_tc, scale=sc, grip=grip, summary=json.dumps(summary))
