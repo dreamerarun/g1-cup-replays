@@ -2,6 +2,8 @@
 
 Fourteen recordings of a person picking up a mug and placing it on a red saucer, converted into Unitree G1 humanoid motion in **Isaac Sim 5.1 / Isaac Lab 2.3**, with NVIDIA SimReady assets.
 
+**Offline viewer:** download [g1-cup-replays.html](g1-cup-replays.html) (all videos embedded, 18 MB) and open it in any browser. You can send it to anyone.
+
 Each video shows three synced views: **the source recording · the G1 in Isaac Sim (outside view) · the G1's head camera**.
 
 | Episodes placed | Median wrist tracking error | Median mug offset from saucer centre |
