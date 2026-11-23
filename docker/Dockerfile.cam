@@ -1,0 +1,4 @@
+FROM vda-vision:latest
+# VGGT (Meta, CVPR 2025): feed-forward multi-view camera poses + depth; pure PyTorch, no custom CUDA ops
+RUN pip install --no-cache-dir einops safetensors && \
+    pip install --no-cache-dir --no-deps "git+https://github.com/facebookresearch/vggt.git"

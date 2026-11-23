@@ -54,6 +54,9 @@ def main():
                     help="offset from mean camera position to the human shoulder centre (table frame)")
     ap.add_argument("--hz", type=float, default=50.0)
     ap.add_argument("--smooth", type=float, default=0.5, help="position smoothing window (s)")
+    ap.add_argument("--correct", choices=["none", "world"], default="none",
+                    help="human-side landing correction: none (default; the replay fits the landing on the robot's own grip) "
+                         "or world (v2: shift the carry by -(palm_at_release + mug_offset))")
     ap.add_argument("--smooth-rot", type=float, default=0.6, help="wrist-rotation smoothing window (s)")
     a = ap.parse_args()
 
@@ -68,7 +71,7 @@ def main():
     # a few cm off the saucer. Warp the right hand smoothly between grasp and release so the mug lands on the
     # saucer centre, then fade the correction out over 1 s after release.
     warp = np.zeros((len(t), 3)); corr = None
-    if all(k in S for k in ("grasp_t", "release_t", "mug_offset", "palm_at_release")):
+    if a.correct == "world" and all(k in S for k in ("grasp_t", "release_t", "mug_offset", "palm_at_release")):
         corr = -(np.array(S["palm_at_release"][:2]) + np.array(S["mug_offset"]))   # saucer is at the origin
         g, r = S["grasp_t"], S["release_t"]
         ss = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))

@@ -81,16 +81,16 @@ def fix_handedness(t, pres, uv, xyz):
     return P, U, X
 
 
-def find_mug(t, coarse, sc, R_tc, p_c, uv, t_max=1.5):
+def find_mug(t, coarse, sc, R_tc, p_c, uv, t_max=1.5, t_min=-1.0, excl=0.09):
     """Locate the mug in the first frames: a compact blob 3-15 cm above the table that does not touch the
     image border (the forearm does) and is not a hand. Returns (xy, height) in table frame or (None, None)."""
     import cv2
     gh, gw = coarse.shape[1:3]; xs, hs = [], []
-    for i in np.where(t <= t_max)[0]:
+    for i in np.where((t <= t_max) & (t >= t_min))[0]:
         P = coarse[i].astype(np.float64) * sc[i]
         Q = P.reshape(-1, 3) @ R_tc[i].T + p_c[i]; Q = Q.reshape(gh, gw, 3)
         z = np.nan_to_num(Q[..., 2], nan=-1)
-        m = ((z > 0.025) & (z < 0.16) & (np.linalg.norm(np.nan_to_num(Q[..., :2], nan=9), axis=-1) > 0.09)).astype(np.uint8)
+        m = ((z > 0.025) & (z < 0.16) & (np.linalg.norm(np.nan_to_num(Q[..., :2], nan=9), axis=-1) > excl)).astype(np.uint8)
         for k in range(2):                                # knock out hands
             if np.isfinite(uv[i, k]).all():
                 hull = cv2.convexHull((uv[i, k] / 8).astype(np.int32))
@@ -120,6 +120,7 @@ def main():
     ap.add_argument("--saucer-diam", type=float, default=None, help="real saucer diameter (m); default: median estimate")
     ap.add_argument("--diam-ref", type=float, default=None, help="dataset-wide median diameter estimate to normalise to")
     ap.add_argument("--vo", default=None, help="visual-odometry npz from vo.py (fills camera pose between anchors)")
+    ap.add_argument("--cam", default=None, help="VGGT camera-tracking npz from cam_track.py (one consistent world frame)")
     a = ap.parse_args()
     d = np.load(a.inp)
     t = d["t"]; T = len(t); K = d["K"]; table = d["table"].copy(); wall = d["wall"]
@@ -180,7 +181,68 @@ def main():
         R_tc[ai[bad]] = np.nan; p_c[ai[bad]] = np.nan; anchors[ai[bad]] = False
 
     vo_path = a.vo or ""
-    if vo_path and os.path.exists(vo_path):
+    cam_info = {}; cf = np.ones(T)
+    if a.cam and os.path.exists(a.cam):
+        # ---- VGGT camera tracking: one consistent world frame for the whole clip ----
+        V = np.load(a.cam); kidx = V["idx"]; ext = V["extrinsic"].astype(float)
+        vd, vc = V["depth"], V["depth_conf"]
+        coarse = d["coarse"]
+        # (a) metric scale of the VGGT world: VGGT depth vs saucer-scaled MoGe depth, per keyframe
+        r = np.full(len(kidx), np.nan)
+        for k, i in enumerate(kidx):
+            if i >= T:
+                continue
+            zm = coarse[i, ..., 2].astype(float) * sc[i]; zv = vd[k].astype(float)
+            m = np.isfinite(zm) & (zm > 0.05) & (zv > 1e-4) & (vc[k] > np.percentile(vc[k], 30))
+            if m.sum() > 200:
+                r[k] = np.median(zm[m] / zv[m])
+        s_v = float(np.nanmedian(r))
+        # (b) camera->world poses at every frame (keyframes interpolated: slerp + linear)
+        Rcw = ext[:, :, :3]; tcw = ext[:, :, 3]
+        Rwc = np.transpose(Rcw, (0, 2, 1)); pwc = -np.einsum("kij,kj->ki", Rwc, tcw) * s_v
+        tk = t[np.clip(kidx, 0, T - 1)]
+        sl = Slerp(tk, Rot.from_matrix(Rwc))
+        tq = np.clip(t, tk[0], tk[-1])
+        Rwc_all = sl(tq).as_matrix(); pwc_all = np.stack([np.interp(tq, tk, pwc[:, j]) for j in range(3)], 1)
+        # (c) per-frame MoGe scale wobble: VGGT depth is multi-view consistent, so rescale each frame's MoGe points
+        # (hands, saucer) by (VGGT-metric depth / MoGe depth) of that frame's scene
+        corr = r / s_v
+        okc = np.isfinite(corr) & (corr > 0.7) & (corr < 1.4)
+        cf = np.ones(T)
+        if okc.sum() >= 3:
+            cf = np.interp(t, tk[okc], smooth(corr[okc][:, None], 5)[:, 0] if okc.sum() > 6 else corr[okc])
+        hxyz = hxyz / cf[:, None, None, None]; sxyz_c = sxyz / cf[:, None]
+
+        # (d) table frame in the VGGT world, each cue averaged over EVERY frame that sees it:
+        #     up = table-plane normal, forward = toward the wall, origin = saucer centre
+        def mean_dir(v, tol_deg=10.0):
+            v = v / np.linalg.norm(v, axis=1, keepdims=True); m = v.mean(0); m /= np.linalg.norm(m)
+            keep = v @ m > np.cos(np.deg2rad(tol_deg))
+            if keep.sum() >= 2:
+                m = v[keep].mean(0); m /= np.linalg.norm(m)
+            return m, keep
+        nz = np.isfinite(n).all(1)
+        zw, _ = mean_dir(np.einsum("tij,tj->ti", Rwc_all[nz], n[nz]))
+        wf = []
+        for i in np.where(wok)[0]:
+            nn = n[i] / np.linalg.norm(n[i]); w = wall[i, :3] * (1 if wall[i, 3] > 0 else -1)
+            f = -(w - (w @ nn) * nn); wf.append(Rwc_all[i] @ (f / np.linalg.norm(f)))
+        xw = mean_dir(np.array(wf))[0] if len(wf) >= 2 else Rwc_all[:, :, 2].mean(0)
+        xw = xw - (xw @ zw) * zw; xw /= np.linalg.norm(xw); yw = np.cross(zw, xw)
+        Rwt = np.stack([xw, yw, zw], 1)                     # columns = table axes in world
+        si = np.where(sok)[0]
+        ow = np.einsum("tij,tj->ti", Rwc_all[si], sxyz_c[si]) + pwc_all[si]
+        o = np.median(ow, 0); dev = np.linalg.norm(ow - o, axis=1)
+        inl = dev < max(0.02, 2.5 * np.median(dev)); o = ow[inl].mean(0)
+        resid = np.linalg.norm(ow - o, axis=1)
+        R_tc = np.einsum("ij,tjk->tik", Rwt.T, Rwc_all); p_c = (pwc_all - o) @ Rwt
+        cam_info = dict(cam_tracking="vggt", vggt_scale=s_v, vggt_keyframes=int(len(kidx)),
+                        moge_scale_wobble_p90=float(np.nanpercentile(np.abs(corr - 1), 90)),
+                        saucer_world_spread_median_cm=float(np.median(resid) * 100),
+                        saucer_world_spread_p90_cm=float(np.percentile(resid, 90) * 100),
+                        saucer_frames_used=int(inl.sum()), wall_frames=int(len(wf)))
+        vo_used = False
+    elif vo_path and os.path.exists(vo_path):
         # Fill between anchors with visual odometry (X_i = R X_{i-1} + t), integrated forward from the previous
         # anchor and backward from the next one, blended by time so VO drift cannot accumulate.
         V = np.load(vo_path); Rr, tr, vok = V["R_rel"], V["t_rel"] * sc[:, None], V["ok"]
@@ -242,7 +304,7 @@ def main():
     saucer_t = np.zeros(3)                               # by definition
 
     # ---------- 4. mug location + grasp / release events for the right hand ----------
-    mug_xy, mug_h = find_mug(t, d["coarse"], sc, R_tc, p_c, huv)
+    mug_xy, mug_h = find_mug(t, d["coarse"], sc / cf, R_tc, p_c, huv)
     R = H[:, 0]; palm = np.nanmean(R[:, PALM], axis=1)
     grip = np.linalg.norm(R[:, 8] - R[:, 4], axis=1)     # thumb-index tip distance
     dist_s = np.linalg.norm(palm[:, :2] - saucer_t[:2], axis=1)
@@ -269,7 +331,18 @@ def main():
             tail = run[t[run] >= t[run[-1]] - 1.0]
             i_gr = tail[np.argmin(tip_d[tail] + 0.2 * speed[tail])]
             off = np.asarray(mug_xy) - palm[i_gr, :2]           # mug rides with the palm after the grasp
-            mug_d = np.linalg.norm(palm[:, :2] + off - saucer_t[:2], axis=1)
+            # the mug is rigid in the HAND frame (the wrist turns ~10-40 deg while carrying): predict the carried
+            # mug centre from each frame's wrist frame
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            from make_robot_traj import wrist_frame
+            mc = np.r_[mug_xy, mug_h / 2]
+            off_h = wrist_frame(R[i_gr], True).T @ (mc - palm[i_gr])
+            mug_p = np.full((T, 3), np.nan)
+            for i in range(T):
+                if np.isfinite(R[i]).all() and np.isfinite(palm[i]).all():
+                    mug_p[i] = palm[i] + wrist_frame(R[i], True) @ off_h
+            mug_d = np.linalg.norm(mug_p[:, :2] - saucer_t[:2], axis=1)
+            valid = valid & np.isfinite(mug_d)
             # release: after the carry has started, the moment the carried mug is closest to the saucer while the
             # hand is slow.  No hard distance gate - head motion while the saucer is hidden can drift the table
             # frame by 10-20 cm; the robot trajectory warp removes it and large drifts are flagged.
@@ -281,13 +354,21 @@ def main():
                 i_rel = win2[np.argmin(palm[win2, 2] + 0.05 * speed[win2])]
                 events.update(grasp_t=float(t[i_gr]), release_t=float(t[i_rel]),
                               palm_at_grasp=palm[i_gr].tolist(), palm_at_release=palm[i_rel].tolist(), mug_offset=off.tolist(),
-                              mug_on_saucer_err=float(mug_d[i_rel]), large_drift=bool(mug_d[i_rel] > 0.12))
+                              mug_in_hand=off_h.tolist(), mug_at_release=mug_p[i_rel].tolist(),
+                              mug_on_saucer_err=float(mug_d[i_rel]),
+                              mug_on_saucer_err_world_offset=float(np.linalg.norm(palm[i_rel, :2] + off)),
+                              large_drift=bool(mug_d[i_rel] > 0.12))
 
+    # drift check: where the mug rests at the END of the clip (it should sit on the saucer = table origin; the
+    # saucer is hidden under it then, so this measures the table frame exactly where anchors are missing)
+    mug_end, _ = find_mug(t, d["coarse"], sc / cf, R_tc, p_c, huv, t_max=t[-1] + 1, t_min=t[-1] - 1.0, excl=0.0)
+    if mug_end is not None:
+        events.update(mug_end_xy=np.asarray(mug_end).tolist(), mug_end_err=float(np.linalg.norm(mug_end)))
     cam_h = p_c[:, 2]
     summary = dict(frames=T, fps=round(float(fps), 2), scale_median=float(np.median(sc)),
                    saucer_diam_est=float(diam_est) if np.isfinite(diam_est) else None,
                    cam_height_mean=float(np.mean(cam_h)), cam_xy_mean=p_c[:, :2].mean(0).round(3).tolist(),
-                   wall_frac=float(wok.mean()), saucer_frac=float(sok.mean()), anchor_frac=float(anchors.mean()), vo_used=vo_used,
+                   wall_frac=float(wok.mean()), saucer_frac=float(sok.mean()), anchor_frac=float(anchors.mean()), vo_used=vo_used, **cam_info,
                    right_valid=float(np.isfinite(H[:, 0, 0]).all(1).mean()),
                    left_valid=float(np.isfinite(H[:, 1, 0]).all(1).mean()), **events)
     np.savez_compressed(a.out, t=t, hands=H, cam_pos=p_c, cam_R=R_tc, scale=sc, grip=grip, summary=json.dumps(summary))

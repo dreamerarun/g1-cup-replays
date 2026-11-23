@@ -6,30 +6,30 @@ Fourteen recordings of a person picking up a mug and placing it on a red saucer,
 
 Each video shows three synced views: **the source recording · the G1 in Isaac Sim (outside view) · the G1's head camera**.
 
-| Episodes placed | Median wrist tracking error | Median mug offset from saucer centre |
-|---|---|---|
-| **14 / 14** | **2.4 mm** | **0.1 cm** |
+| Mug on the saucer (< 3 cm) | Median wrist tracking error | Median mug offset from saucer centre | Median drift fix |
+|---|---|---|---|
+| **13 / 14** (+1 on the rim) | **2.9 mm** | **0.5 cm** | **4.1 cm** (v2: 10.0 cm) |
 
 ## Results
 
-| Episode | Length s | Grasp s | Set-down s | Wrist err mm (mean / p95) | Mug → saucer cm | Drift fix cm | Result |
+| Episode | Length s | Grasp s | Set-down s | Wrist err mm (mean / p95) | Mug → saucer cm | Drift fix cm (v2) | Result |
 |---|---:|---:|---:|---:|---:|---:|---|
-| [IMG_0832](videos/IMG_0832_compare.mp4) | 10.1 | 4.77 | 7.87 | 2.0 / 2.6 | 0.1 | 8.3 | ✅ placed |
-| [IMG_0833](videos/IMG_0833_compare.mp4) | 8.0 | 3.17 | 6.38 | 1.8 / 2.2 | 1.2 | 7.9 | ✅ placed |
-| [IMG_0834](videos/IMG_0834_compare.mp4) | 10.9 | 5.89 | 8.76 | 17.1 / 53.2 | 1.3 | 13.7 | ⚠️ placed, reach-limited |
-| [IMG_0835](videos/IMG_0835_compare.mp4) | 7.2 | 2.67 | 6.24 | 4.0 / 12.4 | 0.8 | 10.1 | ✅ placed |
-| [IMG_0836](videos/IMG_0836_compare.mp4) | 7.1 | 2.57 | 4.14 | 2.5 / 6.3 | 0.0 | 10.2 | ✅ placed |
-| [IMG_0837](videos/IMG_0837_compare.mp4) | 6.2 | 2.37 | 4.77 | 3.0 / 11.1 | 0.8 | 8.9 | ✅ placed |
-| [IMG_0838](videos/IMG_0838_compare.mp4) | 12.5 | 3.07 | 6.74 | 1.7 / 2.1 | 0.1 | 11.2 | ✅ placed |
-| [IMG_0839](videos/IMG_0839_compare.mp4) | 8.7 | 3.57 | 5.87 | 2.4 / 3.6 | 0.1 | 8.8 | ✅ placed |
-| [IMG_0840](videos/IMG_0840_compare.mp4) | 10.6 | 2.77 | 6.20 | 3.0 / 12.0 | 0.1 | 12.5 | ✅ placed |
-| [IMG_0841](videos/IMG_0841_compare.mp4) | 11.5 | 3.71 | 7.02 | 2.4 / 7.0 | 0.1 | 10.9 | ✅ placed |
-| [IMG_0842](videos/IMG_0842_compare.mp4) | 9.5 | 3.26 | 5.80 | 2.1 / 6.4 | 0.1 | 9.1 | ✅ placed |
-| [IMG_0843](videos/IMG_0843_compare.mp4) | 9.0 | 2.47 | 4.74 | 2.3 / 6.6 | 0.1 | 9.5 | ✅ placed |
-| [IMG_0844](videos/IMG_0844_compare.mp4) | 9.8 | 4.17 | 7.10 | 4.9 / 17.2 | 0.1 | 9.7 | ✅ placed |
-| [IMG_0846](videos/IMG_0846_compare.mp4) | 15.4 | 5.41 | 8.96 | 2.4 / 2.8 | 0.0 | 10.0 | ✅ placed |
+| [IMG_0832](videos/IMG_0832_compare.mp4) | 10.1 | 4.94 | 8.34 | 2.0 / 2.5 | 0.4 | 5.6 (8.3) | ✅ placed |
+| [IMG_0833](videos/IMG_0833_compare.mp4) | 8.0 | 3.17 | 6.42 | 2.1 / 3.1 | 0.4 | 6.9 (7.9) | ✅ placed |
+| [IMG_0834](videos/IMG_0834_compare.mp4) | 10.9 | 5.28 | 9.52 | 16.0 / 23.2 | 0.3 | 3.6 (13.7) | ⚠️ placed, reach-limited |
+| [IMG_0835](videos/IMG_0835_compare.mp4) | 7.2 | 2.90 | 6.30 | 6.9 / 40.6 | 5.2 | 25.0 (10.1) | ⚠️ on the saucer rim, reach-limited |
+| [IMG_0836](videos/IMG_0836_compare.mp4) | 7.1 | 2.63 | 4.87 | 2.1 / 3.5 | 0.9 | 1.3 (10.2) | ✅ placed |
+| [IMG_0837](videos/IMG_0837_compare.mp4) | 6.2 | 2.23 | 4.77 | 2.8 / 4.1 | 0.2 | 11.0 (8.9) | ✅ placed |
+| [IMG_0838](videos/IMG_0838_compare.mp4) | 12.5 | 3.28 | 6.74 | 2.6 / 7.2 | 0.6 | 3.3 (11.2) | ✅ placed |
+| [IMG_0839](videos/IMG_0839_compare.mp4) | 8.7 | 3.43 | 6.87 | 2.7 / 2.5 | 0.5 | 2.3 (8.8) | ✅ placed |
+| [IMG_0840](videos/IMG_0840_compare.mp4) | 10.6 | 3.37 | 7.30 | 2.7 / 5.4 | 0.3 | 3.8 (12.5) | ✅ placed |
+| [IMG_0841](videos/IMG_0841_compare.mp4) | 11.5 | 3.74 | 7.06 | 3.6 / 17.7 | 1.0 | 4.1 (10.9) | ✅ placed |
+| [IMG_0842](videos/IMG_0842_compare.mp4) | 9.5 | 3.26 | 6.13 | 8.2 / 32.7 | 0.6 | 7.1 (9.1) | ✅ placed |
+| [IMG_0843](videos/IMG_0843_compare.mp4) | 9.0 | 2.73 | 5.30 | 4.9 / 14.8 | 0.1 | 3.5 (9.5) | ✅ placed |
+| [IMG_0844](videos/IMG_0844_compare.mp4) | 9.8 | 4.30 | 7.10 | 4.2 / 19.0 | 0.6 | 2.4 (9.7) | ✅ placed |
+| [IMG_0846](videos/IMG_0846_compare.mp4) | 15.4 | 5.59 | 9.03 | 2.9 / 7.6 | 0.4 | 4.5 (10.0) | ✅ placed |
 
-*Drift fix* is how far the carry was nudged so the mug lands on the saucer, which corrects perception drift caused by head movement.
+*Drift fix* is how far the carry was nudged so the mug lands on the saucer. It absorbs what perception gets wrong about where your hand is relative to the table; camera tracking cut it from 10 cm to about 4 cm.
 
 ## Episodes
 
@@ -37,100 +37,101 @@ Each video shows three synced views: **the source recording · the G1 in Isaac S
 
 ![IMG_0832](previews/IMG_0832.gif)
 
-[Full-quality MP4](videos/IMG_0832_compare.mp4) · grasp 4.77 s · set down 7.87 s · mug 0.1 cm from saucer centre
+[Full-quality MP4](videos/IMG_0832_compare.mp4) · grasp 4.94 s · set down 8.34 s · mug 0.4 cm from saucer centre
 
 ### IMG_0833 · ✅ placed
 
 ![IMG_0833](previews/IMG_0833.gif)
 
-[Full-quality MP4](videos/IMG_0833_compare.mp4) · grasp 3.17 s · set down 6.38 s · mug 1.2 cm from saucer centre
+[Full-quality MP4](videos/IMG_0833_compare.mp4) · grasp 3.17 s · set down 6.42 s · mug 0.4 cm from saucer centre
 
 ### IMG_0834 · ⚠️ placed, reach-limited
 
 ![IMG_0834](previews/IMG_0834.gif)
 
-[Full-quality MP4](videos/IMG_0834_compare.mp4) · grasp 5.89 s · set down 8.76 s · mug 1.3 cm from saucer centre
+[Full-quality MP4](videos/IMG_0834_compare.mp4) · grasp 5.28 s · set down 9.52 s · mug 0.3 cm from saucer centre
 
-### IMG_0835 · ✅ placed
+### IMG_0835 · ⚠️ on the saucer rim, reach-limited
 
 ![IMG_0835](previews/IMG_0835.gif)
 
-[Full-quality MP4](videos/IMG_0835_compare.mp4) · grasp 2.67 s · set down 6.24 s · mug 0.8 cm from saucer centre
+[Full-quality MP4](videos/IMG_0835_compare.mp4) · grasp 2.90 s · set down 6.30 s · mug 5.2 cm from saucer centre
 
 ### IMG_0836 · ✅ placed
 
 ![IMG_0836](previews/IMG_0836.gif)
 
-[Full-quality MP4](videos/IMG_0836_compare.mp4) · grasp 2.57 s · set down 4.14 s · mug 0.0 cm from saucer centre
+[Full-quality MP4](videos/IMG_0836_compare.mp4) · grasp 2.63 s · set down 4.87 s · mug 0.9 cm from saucer centre
 
 ### IMG_0837 · ✅ placed
 
 ![IMG_0837](previews/IMG_0837.gif)
 
-[Full-quality MP4](videos/IMG_0837_compare.mp4) · grasp 2.37 s · set down 4.77 s · mug 0.8 cm from saucer centre
+[Full-quality MP4](videos/IMG_0837_compare.mp4) · grasp 2.23 s · set down 4.77 s · mug 0.2 cm from saucer centre
 
 ### IMG_0838 · ✅ placed
 
 ![IMG_0838](previews/IMG_0838.gif)
 
-[Full-quality MP4](videos/IMG_0838_compare.mp4) · grasp 3.07 s · set down 6.74 s · mug 0.1 cm from saucer centre
+[Full-quality MP4](videos/IMG_0838_compare.mp4) · grasp 3.28 s · set down 6.74 s · mug 0.6 cm from saucer centre
 
 ### IMG_0839 · ✅ placed
 
 ![IMG_0839](previews/IMG_0839.gif)
 
-[Full-quality MP4](videos/IMG_0839_compare.mp4) · grasp 3.57 s · set down 5.87 s · mug 0.1 cm from saucer centre
+[Full-quality MP4](videos/IMG_0839_compare.mp4) · grasp 3.43 s · set down 6.87 s · mug 0.5 cm from saucer centre
 
 ### IMG_0840 · ✅ placed
 
 ![IMG_0840](previews/IMG_0840.gif)
 
-[Full-quality MP4](videos/IMG_0840_compare.mp4) · grasp 2.77 s · set down 6.20 s · mug 0.1 cm from saucer centre
+[Full-quality MP4](videos/IMG_0840_compare.mp4) · grasp 3.37 s · set down 7.30 s · mug 0.3 cm from saucer centre
 
 ### IMG_0841 · ✅ placed
 
 ![IMG_0841](previews/IMG_0841.gif)
 
-[Full-quality MP4](videos/IMG_0841_compare.mp4) · grasp 3.71 s · set down 7.02 s · mug 0.1 cm from saucer centre
+[Full-quality MP4](videos/IMG_0841_compare.mp4) · grasp 3.74 s · set down 7.06 s · mug 1.0 cm from saucer centre
 
 ### IMG_0842 · ✅ placed
 
 ![IMG_0842](previews/IMG_0842.gif)
 
-[Full-quality MP4](videos/IMG_0842_compare.mp4) · grasp 3.26 s · set down 5.80 s · mug 0.1 cm from saucer centre
+[Full-quality MP4](videos/IMG_0842_compare.mp4) · grasp 3.26 s · set down 6.13 s · mug 0.6 cm from saucer centre
 
 ### IMG_0843 · ✅ placed
 
 ![IMG_0843](previews/IMG_0843.gif)
 
-[Full-quality MP4](videos/IMG_0843_compare.mp4) · grasp 2.47 s · set down 4.74 s · mug 0.1 cm from saucer centre
+[Full-quality MP4](videos/IMG_0843_compare.mp4) · grasp 2.73 s · set down 5.30 s · mug 0.1 cm from saucer centre
 
 ### IMG_0844 · ✅ placed
 
 ![IMG_0844](previews/IMG_0844.gif)
 
-[Full-quality MP4](videos/IMG_0844_compare.mp4) · grasp 4.17 s · set down 7.10 s · mug 0.1 cm from saucer centre
+[Full-quality MP4](videos/IMG_0844_compare.mp4) · grasp 4.30 s · set down 7.10 s · mug 0.6 cm from saucer centre
 
 ### IMG_0846 · ✅ placed
 
 ![IMG_0846](previews/IMG_0846.gif)
 
-[Full-quality MP4](videos/IMG_0846_compare.mp4) · grasp 5.41 s · set down 8.96 s · mug 0.0 cm from saucer centre
+[Full-quality MP4](videos/IMG_0846_compare.mp4) · grasp 5.59 s · set down 9.03 s · mug 0.4 cm from saucer centre
 
 ## How it works
 
 **Perception** (on a Jetson AGX Orin, `docker/Dockerfile`, `scripts/extract.py`, `scripts/postprocess.py`)
 1. MediaPipe Hand Landmarker gives the 21 joints of each hand. MoGe-2 gives metric depth, camera intrinsics, the table plane and the wall.
-2. The red saucer anchors a table frame (origin at the saucer, z up, x toward the wall), so head motion is removed. One depth scale is set per clip from the saucer's unoccluded size.
-3. The mug is found as a compact object standing on the table in the first frames. The grasp is the closest fingertip contact before lift-off; the set-down is the lowest palm point over the saucer.
+2. **Camera tracking** (`scripts/cam_track.py`, `docker/Dockerfile.cam`): VGGT-1B estimates the head camera's pose for ~100 keyframes per clip jointly, in one feed-forward pass (≈45 s per clip on the Orin), so the camera path cannot drift. VGGT's scale is tied to metres by comparing its depth with the saucer-scaled MoGe depth; MoGe's per-frame scale wobble (~15%) is corrected the same way.
+3. The table frame (origin at the saucer, z up, x toward the wall) is fixed once in that world, each axis averaged over every frame that sees the table plane, the wall or the saucer. In the tracked world the saucer stays put to ~1 cm.
+4. The mug is found as a compact object standing on the table in the first frames. The grasp is the closest fingertip contact before lift-off; the set-down is the lowest palm point over the saucer. The carried mug moves rigidly with the hand (it turns 10–40° with your wrist during the carry).
 
 **Retargeting** (`scripts/make_robot_traj.py`)
-4. Hands and objects are mapped to the robot with one similarity transform (0.66× = G1 arm / human arm), keeping every hand–object relation. The output is 50 Hz OpenXR-style 26-joint hand poses.
+5. Hands and objects are mapped to the robot with one similarity transform (0.66× = G1 arm / human arm), keeping every hand–object relation. The output is 50 Hz OpenXR-style 26-joint hand poses.
 
 **Simulation** (on the laptop, `scripts/replay_g1.py`)
-5. Isaac Lab's fixed-base G1 upper-body env: Pink IK for both arms and waist, dex-retargeting for the Dex3 three-finger hands (`G1TriHandUpperBodyRetargeter`).
-6. A dry run finds where the robot's grip closes and seats the mug there. A short fixed-point loop then warps the carry so the mug lands on the saucer.
-7. Scene: SimReady `oaktablesmall` table and `plate_small` (recoloured red) as the saucer, Isaac `SM_Mug_B1` mug. Wrapper USDs with colliders and mass are in `assets/`, built by `scripts/build_assets.py`.
+6. Isaac Lab's fixed-base G1 upper-body env: Pink IK for both arms and waist, dex-retargeting for the Dex3 three-finger hands (`G1TriHandUpperBodyRetargeter`).
+7. **Grip that follows your hand:** the mug stays where it was in the video. At the grasp, the robot hand slides along the direction your palm approached from until its collision mesh touches the mug, and the thumb, index and middle fingers each close (bisection on the Dex3 collision meshes) until they touch it. A fixed-point loop then warps the carry so the mug lands on the saucer.
+8. Scene: SimReady `oaktablesmall` table and `plate_small` (recoloured red) as the saucer, Isaac `SM_Mug_B1` mug. Wrapper USDs with colliders and mass are in `assets/`, built by `scripts/build_assets.py`.
 
 ## Version 2 tuning
 
@@ -139,11 +140,17 @@ Each video shows three synced views: **the source recording · the G1 in Isaac S
 - **Left arm** rests (`--left rest`) instead of copying the idle left hand.
 - **Workspace:** table at 0.74 m, objects at most 0.32 m in front of the pelvis.
 
+## Version 3: camera tracking and grip
+
+- **Drift:** VGGT camera tracking replaces anchor interpolation. The mug resting on the saucer at the end of each clip now sits a median 3.4 cm from the saucer centre in perception (was 5.9 cm, and 55 cm in IMG_0840); the carry correction in simulation dropped from a median 10 cm to 4 cm.
+- **Grip:** the robot's wrist already followed your wrist angle to about 1°. The visible mismatch was straight Dex3 fingers and a generic mug seat. The hand now approaches from your side (median 5° off your direction), touches the mug, and the fingers wrap it.
+- **Table:** moved 8 cm toward the robot; in v2 several mugs started just past the table's near edge.
+
 ## Limitations
 
 - **The mug is scripted while it's in the hand** (attach mode). With pure physics (`--grasp physics`) the open-loop Dex3 fingers knock the mug over. A learned grasp policy is the next step, and these replays can be its demonstrations.
-- Table-frame drift from head motion is corrected by the carry warp (8–14 cm in every episode). Chained visual odometry (`scripts/vo.py`) was tried and drifted more than it fixed, so it is not used.
-- IMG_0834 asks for a wrist twist beyond the G1's joint limits, so its hand lags the target more than the others.
+- A carry correction of a few cm remains (IMG_0837: 11 cm): monocular hand depth near the camera is only good to a few cm.
+- IMG_0835 asks the right arm to reach further than the G1 can, so the mug ends on the saucer's rim. IMG_0834 asks for a wrist twist beyond the G1's joint limits, so its hand lags the target.
 - Legs and pelvis are fixed, since the clips show only hands.
 - The source clips are first-person and hands-only (a neck-mounted phone). Two non-task clips (IMG_1490/1491) were excluded.
 
@@ -151,7 +158,7 @@ Each video shows three synced views: **the source recording · the G1 in Isaac S
 
 - `data/robot_replays/IMG_*_g1_replay_attach.npz` — the simulated robot per 50 Hz step: `q` (joint positions, names in `joint_names`), wrist targets and actual poses, palm and mug poses.
 - `data/robot_targets/IMG_*_g1.npz` — retargeted OpenXR hand joints (world frame) plus metadata (grasp/release times, object placement).
-- `results/summary_attach.json` — full simulation metrics; `results/events.jpg` — source frames at each detected grasp and set-down.
+- `results/summary_attach.json` — full simulation metrics; `results/events.jpg` — source frames at each detected grasp and set-down; `results/perception/*_summary.json` — per-clip perception metrics (camera tracking, drift check).
 
 ## Run
 

@@ -35,6 +35,9 @@ ap.add_argument("--waist", choices=["pitch", "full", "locked"], default="pitch",
                 help="waist joints the IK may use: pitch = lean forward/back only (default), full = yaw/pitch/roll")
 ap.add_argument("--left", choices=["rest", "follow"], default="rest",
                 help="rest = keep the left arm at a natural rest pose; follow = copy the (idle) human left hand")
+ap.add_argument("--grip", choices=["wrap", "retarget"], default="wrap",
+                help="wrap = close the Dex3 fingers onto the mug (contact search on the collision meshes) while carrying; "
+                     "retarget = finger joints straight from dex-retargeting")
 ap.add_argument("--debug_marker", action="store_true", help="draw a green sphere at the mug's simulated position")
 AppLauncher.add_app_launcher_args(ap)
 args = ap.parse_args()
@@ -56,7 +59,8 @@ from isaaclab_tasks.manager_based.locomanipulation.pick_place.fixed_base_upper_b
     FixedBaseUpperBodyIKG1EnvCfg)
 
 ASSETS = "/mnt/ntfsdata/vda_humanoid/assets"
-TABLE_POS = (0.05, 0.67)   # table centre (x, y): 1.2 m across the robot, 0.9 m deep -> near edge at y = 0.22 (knee clearance)
+TABLE_POS = (0.05, 0.59)   # table centre (x, y): 1.2 m across the robot, 0.9 m deep -> near edge at y = 0.14
+TABLE_NEAR = TABLE_POS[1] - 0.45
 
 # ---------------- scene ----------------
 cfg = FixedBaseUpperBodyIKG1EnvCfg()
@@ -121,19 +125,117 @@ robot, mug, saucer = env.scene["robot"], env.scene["object"], env.scene["saucer"
 bid = {n: robot.body_names.index(n) for n in ("left_wrist_yaw_link", "right_wrist_yaw_link")}
 palm_name = next((n for n in robot.body_names if "right" in n and "palm" in n), "right_wrist_yaw_link")
 bid["palm"] = robot.body_names.index(palm_name)
-fid = {k: robot.body_names.index(f"right_hand_{k}_link") for k in ("thumb_2", "index_1", "middle_1")}
 MUG_R = 0.034                                   # robot-scale mug radius (6.8 cm mug, see build_assets.py)
+FINGER_J = {"thumb": ["right_hand_thumb_1_joint", "right_hand_thumb_2_joint"],
+            "index": ["right_hand_index_0_joint", "right_hand_index_1_joint"],
+            "middle": ["right_hand_middle_0_joint", "right_hand_middle_1_joint"]}
+FINGER_L = {f: [j.replace("_joint", "_link") for j in js] for f, js in FINGER_J.items()}
+# closing direction of each flexion joint (Dex3 right hand: index/middle close +, thumb closes -)
+CLOSED = {j: float(robot.data.joint_pos_limits[0, robot.joint_names.index(j), 0 if "thumb" in j else 1]) for js in FINGER_J.values() for j in js}
 
 
-def grasp_centre():
-    """Mug axis for a Dex3 grasp: midpoint of the thumb tip and the index/middle tips (the pinch axis), kept
-    clear of the palm by the mug radius + 1.5 cm so the mug sits between the fingers, not inside the hand."""
-    th = pose_w(fid["thumb_2"])[:3]; fi = 0.5 * (pose_w(fid["index_1"])[:3] + pose_w(fid["middle_1"])[:3])
-    c = 0.5 * (th + fi); pm = pose_w(bid["palm"])[:3]
-    d = c[:2] - pm[:2]; n = np.linalg.norm(d)
-    if n < MUG_R + 0.015:
-        c[:2] = pm[:2] + d / max(n, 1e-6) * (MUG_R + 0.015)
-    return c
+def _hand_collision_points(per_body=400):
+    """Collision-mesh vertices of the right hand's rigid bodies, in each body's own frame."""
+    import omni.usd
+    from pxr import Usd, UsdGeom, UsdPhysics
+    st = omni.usd.get_context().get_stage(); cache = UsdGeom.XformCache()
+    want = [n for n in robot.body_names if n.startswith("right_hand_")] + ["right_wrist_yaw_link"]
+    gm = lambda m: np.array([[m[i][j] for j in range(4)] for i in range(4)])
+    out, rng = {}, np.random.default_rng(0)
+    for p in Usd.PrimRange(st.GetPrimAtPath("/World/envs/env_0/Robot")):
+        if p.GetName() in want and p.GetName() not in out and p.HasAPI(UsdPhysics.RigidBodyAPI):
+            inv = np.linalg.inv(gm(cache.GetLocalToWorldTransform(p))); acc = []
+            for q in Usd.PrimRange(p, Usd.TraverseInstanceProxies()):
+                if q.IsA(UsdGeom.Mesh) and "collision" in str(q.GetPath()):
+                    v = np.array(UsdGeom.Mesh(q).GetPointsAttr().Get() or [], float)
+                    if len(v):
+                        acc.append((np.c_[v, np.ones(len(v))] @ gm(cache.GetLocalToWorldTransform(q)) @ inv)[:, :3])
+            if acc:
+                v = np.concatenate(acc); out[p.GetName()] = v[rng.choice(len(v), min(per_body, len(v)), replace=False)]
+    return out
+
+
+HPTS = _hand_collision_points()
+print("[replay] hand collision points:", {k: len(v) for k, v in HPTS.items()}, flush=True)
+
+
+def _mug_height():
+    import omni.usd
+    from pxr import Usd, UsdGeom
+    st = omni.usd.get_context().get_stage()
+    bb = UsdGeom.BBoxCache(Usd.TimeCode.Default(), ["default", "render"]).ComputeWorldBound(
+        st.GetPrimAtPath("/World/envs/env_0/Object")).ComputeAlignedRange()
+    return float(bb.GetMax()[2] - bb.GetMin()[2])
+
+
+MUG_H = _mug_height()
+print("[replay] mug height %.3f m" % MUG_H, flush=True)
+
+
+def hand_pts():
+    """Right-hand collision points in the env frame, from the CURRENT PhysX link transforms."""
+    Tl = robot.root_physx_view.get_link_transforms()[0].cpu().numpy()   # xyz + quat xyzw
+    out = {}
+    for b, P in HPTS.items():
+        x = Tl[robot.body_names.index(b)]
+        R = mu.matrix_from_quat(torch.tensor([[x[6], x[3], x[4], x[5]]], dtype=torch.float32))[0].numpy()
+        out[b] = P @ R.T + x[:3] - ORIGIN
+    return out
+
+
+def mug_gap(P, mxy, z0, z1):
+    """Distance of points to the mug's side wall (negative = inside), only points within the mug's height band."""
+    band = (P[:, 2] > z0) & (P[:, 2] < z1)
+    return float(np.min(np.linalg.norm(P[band, :2] - mxy, axis=1)) - MUG_R) if band.any() else np.inf
+
+
+def set_hand_joints(qmap):
+    ids = [robot.joint_names.index(n) for n in qmap]
+    pos = robot.data.joint_pos[:, ids].clone(); pos[0] = torch.tensor(list(qmap.values()), dtype=pos.dtype, device=dev)
+    robot.write_joint_state_to_sim(pos, torch.zeros_like(pos), joint_ids=ids)
+    env.sim.forward()
+
+
+def fit_grasp(u, mxy, z_table):
+    """Fit the robot's grip to the mug at the grasp instant (kinematic queries only, state restored afterwards).
+    1) fingers open -> slide the hand along the human approach direction u until it touches the mug side;
+       keep the hand's lowest point clear of the table;
+    2) close thumb / index / middle (bisection, each finger separately) until each touches the mug.
+    Returns (shift xyz, finger joint targets, info)."""
+    keep = {n: float(robot.data.joint_pos[0, robot.joint_names.index(n)]) for js in FINGER_J.values() for n in js}
+    z0, z1 = z_table + 0.003, z_table + MUG_H
+    set_hand_joints({n: 0.0 for n in keep})
+    P = np.concatenate(list(hand_pts().values()))
+    s_ok = None
+    for s in np.arange(-0.15, 0.20, 0.001):
+        if mug_gap(P + np.r_[s * u, 0], mxy, z0, z1) < 0.003:
+            break
+        s_ok = s
+    s_ok = -0.15 if s_ok is None else s_ok
+    shift = np.r_[s_ok * u, 0.0]
+    lo = {f: 0.0 for f in FINGER_J}; hi = {f: 1.0 for f in FINGER_J}; touched = {f: False for f in FINGER_J}
+    for _ in range(8):
+        mid = {f: 0.5 * (lo[f] + hi[f]) for f in FINGER_J}
+        set_hand_joints({j: mid[f] * CLOSED[j] for f, js in FINGER_J.items() for j in js})
+        H = hand_pts()
+        for f in FINGER_J:
+            g = mug_gap(np.concatenate([H[l] for l in FINGER_L[f] if l in H]) + shift, mxy, z0 - 0.003, z1 + 0.01)
+            if g < 0.002:
+                hi[f] = mid[f]; touched[f] = True
+            else:
+                lo[f] = mid[f]
+    alpha = {f: (lo[f] if touched[f] else 0.6) for f in FINGER_J}          # no contact: a relaxed half-closed hand
+    q = {j: alpha[f] * CLOSED[j] for f, js in FINGER_J.items() for j in js}
+    # table clearance with the hand in its final wrap shape (open Dex3 fingers point straight and would dip in)
+    set_hand_joints(q)
+    P = np.concatenate(list(hand_pts().values())) + shift
+    near = np.linalg.norm(P[:, :2] - mxy, axis=1) < 0.12
+    dz = max(0.0, z_table + 0.004 - float(P[near, 2].min())) if near.any() else 0.0
+    shift[2] = dz
+    set_hand_joints(keep)
+    return shift, q, dict(closure={f: round(a, 2) for f, a in alpha.items()}, touched=touched, slide=round(float(s_ok), 3), lift=round(dz, 3))
+
+
 left_mask = torch.tensor([n.startswith("left") for n in hand_names], device=dev)
 ORIGIN = env.scene.env_origins[0].cpu().numpy()
 # Joints left out of the IK are only weakly held by their actuators, so table contacts could spin the torso.
@@ -190,6 +292,8 @@ def run_episode(path):
     else:
         mw, sw = np.array(meta.get("mug_w", meta["saucer_w"])), np.array(meta["saucer_w"])
         dxy = [0.06 - 0.5 * (mw[0] + sw[0]), min(0.12, args.ws_y_max - max(mw[1], sw[1]))]
+        # every object's whole footprint on the table (saucer radius ~5 cm) + 1 cm margin
+        dxy[1] = max(dxy[1], TABLE_NEAR + 0.06 - min(mw[1], sw[1]))
     shift = np.array([dxy[0], dxy[1], args.table_z - meta["table_top_z"]])
     J = {s: D[f"joints_{s}"].copy() for s in ("left", "right")}
     for s in J:
@@ -203,6 +307,13 @@ def run_episode(path):
     q_mug = np.array([np.cos(yaw / 2), 0, 0, np.sin(yaw / 2)])
     g_t, r_t = meta.get("grasp_t"), meta.get("release_t")
     sim = {"workspace_shift_xy": [round(float(dxy[0]), 3), round(float(dxy[1]), 3)]}
+    ss = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))
+    grip = {"q": None}
+    rh = [(k, n) for k, n in enumerate(hand_names) if n.startswith("right_hand")]
+    wgrip = np.zeros(N)
+    if g_t is not None and r_t is not None:          # fingers: retargeted -> wrap, done 0.25 s before the grasp, back after release
+        # closing finishes 0.25 s before the grasp so the finger PD has settled when the mug is picked up
+        wgrip = np.where(T <= r_t, ss((T - (g_t - 0.75)) / 0.5), 1 - ss((T - r_t) / 0.4))
 
     def action(i, rest):
         data = {DeviceBase.TrackingTarget.HAND_LEFT: dict(zip(HAND_JOINT_NAMES, J["left"][i])),
@@ -214,6 +325,10 @@ def run_episode(path):
             a[sl] = torch.tensor(np.r_[(1 - w) * r[:3] + w * tgt[:3], slerp(r[3:], tgt[3:], w)], dtype=torch.float32, device=dev)
         hw = torch.where(left_mask, torch.tensor(float(W["left"][i]), device=dev), torch.tensor(float(W["right"][i]), device=dev))
         a[14:] = a[14:] * hw
+        if grip["q"] is not None and args.grip == "wrap" and wgrip[i] > 0:
+            for k, n in rh:
+                if n in grip["q"]:
+                    a[14 + k] = (1 - wgrip[i]) * a[14 + k] + wgrip[i] * grip["q"][n]
         return a
 
     def prepare(mug_xy):
@@ -232,44 +347,61 @@ def run_episode(path):
             env.step(ra[None])
         return {s: pose_w(bid[f"{s}_wrist_yaw_link"]) for s in ("left", "right")}
 
-    # Dry run (no rendering) to fit the replay to the ROBOT's hand rather than the human's:
-    #  1) at grasp_t, grasp centre = mean of palm + thumb/index/middle fingertip links -> seat the mug there;
-    #  2) carry that virtual mug with the palm until release_t -> landing error vs. saucer centre;
+    # Dry run (no rendering) to fit the replay to the ROBOT's hand rather than the human's.  The mug stays where it
+    # was in the video; the robot hand comes to it the way the human hand did:
+    #  1) at grasp_t: slide the hand along the human palm->mug direction until its collision mesh touches the mug,
+    #     close each Dex3 finger onto the mug (fit_grasp), and blend that shift in over the last 1 s of the reach;
+    #  2) attach the mug at that real hand-mug relation and carry it to release_t -> landing error vs. saucer centre;
     #  3) warp the right-hand targets smoothly over the carry (and fade out after) to cancel that error.
-    if g_t is not None and r_t is not None:           # both modes: seat the mug in the robot's grip + land it
+    #  Fixed-point iterations on both (the IK tracks a shifted target to a few mm).
+    if g_t is not None and r_t is not None:
         ig, ir = int(np.searchsorted(T, g_t)), int(np.searchsorted(T, r_t))
-        ss = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))
         wcarry = np.where(T <= r_t, ss((T - g_t) / max(r_t - g_t, 1e-3)), 1 - ss((T - r_t) / 1.0))
-        J_right0 = J["right"].copy(); warp = np.zeros(2); seated = False
-        for it in range(4):                               # fixed-point iterations on the landing error
-            J["right"] = J_right0.copy(); J["right"][..., :2] += wcarry[:, None, None] * warp
+        wpre = np.where(T <= g_t, ss((T - (g_t - 1.0)) / 1.0), np.where(T <= r_t, 1.0, 1 - ss((T - r_t) / 1.0)))
+        o = np.array(meta["source"].get("mug_offset", [0.0, 0.1]))          # human palm -> mug at grasp (table frame)
+        u = np.array([-o[1], o[0]]); u /= max(np.linalg.norm(u), 1e-6)       # table -> world (yaw +90 deg)
+        J_right0 = J["right"].copy(); warp = np.zeros(2); dgr = np.zeros(3)
+        best_e, best_warp, prev_e, frozen, prev_settled = np.inf, np.zeros(2), np.inf, False, False
+        for it in range(6):                               # fixed-point iterations
+            J["right"] = J_right0.copy()
+            J["right"][..., :3] += wpre[:, None, None] * dgr
+            J["right"][..., :2] += wcarry[:, None, None] * warp
             rest = prepare([5.0, 5.0])                    # real mug parked out of the way
-            off_v = None
+            off_v = None; res = np.zeros(3)
             for i in range(min(ir + 1, N)):
                 env.step(action(i, rest)[None])
                 if i == ig:
-                    if os.environ.get("MUG_DEBUG") and not seated:
-                        nm = {n: pose_w(robot.body_names.index(n))[:3] for n in robot.body_names if n.startswith("right_hand_")}
-                        print("[graspdbg]", {k.replace("right_hand_", ""): v.round(3).tolist() for k, v in nm.items()})
-                        th = [v for k, v in nm.items() if "thumb_2" in k][0]
-                        for k, v in nm.items():
-                            if k.endswith(("index_1_link", "middle_1_link", "palm_link")):
-                                print("[graspdbg] thumb_tip ->", k, round(float(np.linalg.norm(v - th)), 3))
-                    if not seated:                        # warp is 0 at grasp_t, so the seat is fixed after iter 0
-                        gc = grasp_centre()
-                        sim["mug_seat_shift_xy"] = float(np.linalg.norm(gc[:2] - mug0[:2]))
-                        sim["grasp_centre_height"] = float(gc[2] - args.table_z)
-                        mug0[:2] = gc[:2]; seated = True
-                    off_v = torch.linalg.inv(mat(pose_w(bid["palm"]))) @ mat(np.r_[mug0[0], mug0[1], args.table_z + 0.012, q_mug])
+                    res, q, info = fit_grasp(u, mug0[:2], args.table_z)
+                    grip["q"] = q; sim["grip"] = info
+                    off_v = torch.linalg.inv(mat(pose_w(bid["palm"]) + np.r_[res, 0, 0, 0, 0])) @ \
+                        mat(np.r_[mug0[0], mug0[1], args.table_z + 0.012, q_mug])
             if off_v is None:
                 break
             land = mu.unmake_pose(mat(pose_w(bid["palm"])) @ off_v)[0][0].numpy()
-            err = sauc[:2] - land[:2]
-            sim[f"landing_err_iter{it}"] = float(np.linalg.norm(err))
-            if np.linalg.norm(err) < 0.015 or it == 3:
+            err = sauc[:2] - land[:2]; e = float(np.linalg.norm(err))
+            sim[f"landing_err_iter{it}"] = round(e, 4)
+            sim[f"grasp_residual_iter{it}"] = round(float(np.linalg.norm(res)), 4)
+            print(f"[replay] {clip} dry-run iter {it}: landing err {e * 100:.1f} cm, grasp residual "
+                  f"{np.linalg.norm(res) * 1000:.0f} mm, grip {sim.get('grip')}", flush=True)
+            # Both loops converge together: the grasp shift changes the mug-in-hand relation, so the landing warp
+            # keeps updating until BOTH settle.  If the landing stalls once the grasp has settled (reach / joint
+            # limits: more warp only distorts the arm), fall back to the best settled warp and stop.
+            settled = np.linalg.norm(res) < 0.006
+            if settled and e < best_e:
+                best_e, best_warp = e, warp.copy()
+            if (e < 0.012 and np.linalg.norm(res) < 0.004) or it == 5 or (frozen and np.linalg.norm(res) < 0.004):
                 break
-            warp = warp + err
-        sim["carry_warp_xy"] = float(np.linalg.norm(warp))
+            dgr = dgr + res
+            if not frozen and it >= 2 and settled and prev_settled and e > 0.9 * prev_e:
+                frozen = True; warp = best_warp.copy()
+            elif not frozen:
+                warp = warp + err
+                if np.linalg.norm(warp) > 0.25:
+                    warp *= 0.25 / np.linalg.norm(warp)
+            prev_e, prev_settled = e, settled
+        sim["landing_err_dryrun"] = round(e, 4)
+        sim["grasp_shift_xyz"] = (dgr + res).round(3).tolist(); sim["carry_warp_xy"] = float(np.linalg.norm(warp))
+        sim["human_approach_dir_w"] = u.round(3).tolist()
 
     rest = prepare(mug0)
     frames, log = [], {k: [] for k in ("t", "q", "target_l", "target_r", "wrist_l", "wrist_r", "palm", "mug")}
@@ -283,8 +415,13 @@ def run_episode(path):
             if not attached and not released and T[i] >= g_t:
                 mp = obj_pose(mug)
                 off = torch.linalg.inv(mat(palm)) @ mat(mp); attached = True
-                gc = grasp_centre()
-                sim["grasp_centre_to_mug_xy_at_grasp"] = float(np.linalg.norm(gc[:2] - mp[:2]))
+                Hp = hand_pts(); z0 = args.table_z + 0.003
+                sim["hand_mug_gap_mm"] = round(1000 * mug_gap(np.concatenate(list(Hp.values())), mp[:2], z0, z0 + MUG_H), 1)
+                sim["finger_gap_mm"] = {f: round(1000 * mug_gap(np.concatenate([Hp[l] for l in FINGER_L[f] if l in Hp]), mp[:2], z0 - 0.003, z0 + MUG_H + 0.01), 1)
+                                        for f in FINGER_L}
+                dv = mp[:2] - palm[:2]; dv /= max(np.linalg.norm(dv), 1e-6)
+                if "human_approach_dir_w" in sim:
+                    sim["approach_dir_err_deg"] = round(float(np.degrees(np.arccos(np.clip(dv @ np.array(sim["human_approach_dir_w"]), -1, 1)))), 1)
             if attached and r_t is not None and T[i] >= r_t:
                 mp = obj_pose(mug); yaw_now = 2 * np.arctan2(mp[6], mp[3])
                 set_pose(mug, [mp[0], mp[1], args.table_z + 0.012], [np.cos(yaw_now / 2), 0, 0, np.sin(yaw_now / 2)])
