@@ -39,8 +39,9 @@ def build(name, url, scale, rot_z=0.0, color=None, rigid=False, mass=None, appro
     print(name, "meshes", len(meshes), "size", [round(r.GetMax()[i] - r.GetMin()[i], 3) for i in range(3)],
           "min", [round(r.GetMin()[i], 3) for i in range(3)], flush=True)
 
-# mug: real ~8.5 cm -> x0.663 ; SM_Mug_B1 is 9.2 cm across
-k = 0.068 / 0.092 * 0.01   # 6.8 cm robot-scale mug: fills the Dex3 grip (thumb-finger gap ~9-10 cm);   # SM_Mug default prim is authored in cm; parent unit scale is not referenced
+# mug: real size, NOT scaled with the arm: the Dex3 hand is roughly human-sized, so a real ~8.5 cm mug keeps the
+# hand-to-mug proportions of the source videos.  SM_Mug_B1 body is 6.84 cm across in cm units (handle adds 3.3 cm)
+k = 0.085 / 0.0684 * 0.0073913042   # 8.5 cm body, 8.4 cm tall
 build("mug", f"{B}/Isaac/5.1/Isaac/Props/Mugs/SM_Mug_B1.usd", (k, k, k), color=None,   # keep the asset finish (black, contrasts with the white G1 hands)
       rigid=True, mass=0.15, approx="convexDecomposition")
 # saucer: real ~15 cm red lid -> x0.663 ; plate_small is 29.8 cm across, 2.1 cm tall

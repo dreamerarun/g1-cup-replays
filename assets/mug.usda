@@ -16,7 +16,7 @@ def Xform "Root" (
     )
     {
         float xformOp:rotateZ = 0
-        float3 xformOp:scale = (0.0073913042, 0.0073913042, 0.0073913042)
+        float3 xformOp:scale = (0.0091895, 0.0091895, 0.0091895)
         uniform token[] xformOpOrder = ["xformOp:rotateZ", "xformOp:scale"]
 
         over "SM_Mug_B1" (
