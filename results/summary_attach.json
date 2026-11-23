@@ -3,12 +3,12 @@
   "clip": "IMG_0832",
   "steps": 507,
   "sim_seconds": 10.120000000000001,
-  "wall_seconds": 38.4,
-  "right_wrist_track_err_mean": 0.001707554212771356,
-  "right_wrist_track_err_p95": 0.002455740154255181,
+  "wall_seconds": 46.0,
+  "right_wrist_track_err_mean": 0.0016650852048769593,
+  "right_wrist_track_err_p95": 0.0024567511631175872,
   "mug_final": [
    0.15199999511241913,
-   0.3190000057220459,
+   0.3199999928474426,
    0.7519999742507935
   ],
   "saucer": [
@@ -16,16 +16,17 @@
    0.32,
    0.74
   ],
-  "mug_on_saucer_final_xy": 0.0005576440678937509,
+  "mug_on_saucer_final_xy": 0.00041392563528413237,
   "workspace_shift_xy": [
    0.011,
    0.106
   ],
+  "side_grip_rot_deg": 18.8,
   "grip": {
    "closure": {
-    "thumb": 0.0,
-    "index": 0.28,
-    "middle": 0.23
+    "thumb": 0.04,
+    "index": 0.37,
+    "middle": 0.35
    },
    "touched": {
     "thumb": true,
@@ -33,46 +34,59 @@
     "middle": true
    },
    "backoff": 0.0,
-   "lift": 0.008
+   "lift": 0.019
   },
-  "landing_err_iter0": 0.1015,
-  "grasp_residual_iter0": 0.0837,
-  "landing_err_iter1": 0.0845,
-  "grasp_residual_iter1": 0.0011,
-  "landing_err_iter2": 0.0021,
-  "grasp_residual_iter2": 0.0,
-  "landing_err_dryrun": 0.0021,
+  "landing_err_iter1": 0.0937,
+  "mug_path_err_p90_iter1": 0.0893,
+  "grasp_residual_iter1": 0.0808,
+  "release_tilt_deg_iter1": 14.8,
+  "landing_err_iter2": 0.0788,
+  "mug_path_err_p90_iter2": 0.0806,
+  "grasp_residual_iter2": 0.0006,
+  "release_tilt_deg_iter2": 6.1,
+  "landing_err_iter3": 0.0145,
+  "mug_path_err_p90_iter3": 0.0171,
+  "grasp_residual_iter3": 0.0,
+  "release_tilt_deg_iter3": 0.2,
+  "landing_err_iter4": 0.0013,
+  "mug_path_err_p90_iter4": 0.0032,
+  "grasp_residual_iter4": 0.0,
+  "release_tilt_deg_iter4": 0.0,
+  "dryrun_pass_used": 4,
+  "mug_path_err_p90": 0.0032,
+  "landing_err_dryrun": 0.0013,
   "grasp_shift_xyz": [
-   -0.02,
-   -0.065,
-   0.049
+   -0.017,
+   -0.066,
+   0.043
   ],
-  "carry_warp_xy": 0.06047789674663356,
-  "carry_warp_z": -0.01155637550353994,
+  "carry_warp_xy": 0.04674108071219314,
+  "carry_warp_z": 0.048480733142068216,
+  "mug_path_human": true,
   "human_approach_dir_w": [
    -0.885,
    0.465
   ],
-  "hand_mug_gap_mm": -4.1,
+  "hand_mug_gap_mm": 3.8,
   "finger_gap_mm": {
-   "thumb": -4.1,
+   "thumb": 3.8,
    "index": Infinity,
-   "middle": 2.1
+   "middle": 5.1
   },
-  "approach_dir_err_deg": 44.6,
-  "mug_to_saucer_xy_at_release": 0.0005576638487910956,
-  "mug_height_above_table_at_release_mm": -1.2
+  "approach_dir_err_deg": 41.6,
+  "mug_to_saucer_xy_at_release": 0.0004139108453444407,
+  "mug_height_above_table_at_release_mm": 2.1
  },
  {
   "clip": "IMG_0833",
   "steps": 401,
   "sim_seconds": 8.0,
-  "wall_seconds": 30.4,
-  "right_wrist_track_err_mean": 0.0015915840631350875,
-  "right_wrist_track_err_p95": 0.0018008479906711727,
+  "wall_seconds": 36.4,
+  "right_wrist_track_err_mean": 0.0013886835658922791,
+  "right_wrist_track_err_p95": 0.0017436982016079126,
   "mug_final": [
-   0.16699999570846558,
-   0.31700000166893005,
+   0.16599999368190765,
+   0.32100000977516174,
    0.7519999742507935
   ],
   "saucer": [
@@ -80,16 +94,17 @@
    0.32,
    0.74
   ],
-  "mug_on_saucer_final_xy": 0.0031423727800430254,
+  "mug_on_saucer_final_xy": 0.0006784678486220586,
   "workspace_shift_xy": [
    0.03,
    0.115
   ],
+  "side_grip_rot_deg": 40.7,
   "grip": {
    "closure": {
     "thumb": 0.0,
-    "index": 0.26,
-    "middle": 0.11
+    "index": 0.38,
+    "middle": 0.33
    },
    "touched": {
     "thumb": true,
@@ -97,24 +112,35 @@
     "middle": true
    },
    "backoff": 0.0,
-   "lift": 0.011
+   "lift": 0.027
   },
-  "landing_err_iter0": 0.0727,
-  "grasp_residual_iter0": 0.1065,
-  "landing_err_iter1": 0.0716,
-  "grasp_residual_iter1": 0.0006,
-  "landing_err_iter2": 0.0145,
-  "grasp_residual_iter2": 0.0001,
-  "landing_err_iter3": 0.0029,
+  "landing_err_iter1": 0.071,
+  "mug_path_err_p90_iter1": 0.0974,
+  "grasp_residual_iter1": 0.0899,
+  "release_tilt_deg_iter1": 27.2,
+  "landing_err_iter2": 0.0488,
+  "mug_path_err_p90_iter2": 0.0829,
+  "grasp_residual_iter2": 0.0009,
+  "release_tilt_deg_iter2": 7.9,
+  "landing_err_iter3": 0.0143,
+  "mug_path_err_p90_iter3": 0.0198,
   "grasp_residual_iter3": 0.0,
-  "landing_err_dryrun": 0.0029,
+  "release_tilt_deg_iter3": 1.5,
+  "landing_err_iter4": 0.0051,
+  "mug_path_err_p90_iter4": 0.0066,
+  "grasp_residual_iter4": 0.0,
+  "release_tilt_deg_iter4": 0.3,
+  "dryrun_pass_used": 4,
+  "mug_path_err_p90": 0.0066,
+  "landing_err_dryrun": 0.0051,
   "grasp_shift_xyz": [
-   -0.021,
-   -0.077,
-   0.071
+   -0.006,
+   -0.079,
+   0.042
   ],
-  "carry_warp_xy": 0.035164472099298606,
-  "carry_warp_z": 0.025719600200653225,
+  "carry_warp_xy": 0.03203525419944857,
+  "carry_warp_z": 0.02071378738864124,
+  "mug_path_human": true,
   "human_approach_dir_w": [
    -0.998,
    0.056
@@ -122,23 +148,23 @@
   "hand_mug_gap_mm": -1.6,
   "finger_gap_mm": {
    "thumb": -1.6,
-   "index": 6.6,
-   "middle": Infinity
+   "index": Infinity,
+   "middle": 13.3
   },
-  "approach_dir_err_deg": 56.5,
-  "mug_to_saucer_xy_at_release": 0.0031423091296139175,
-  "mug_height_above_table_at_release_mm": 0.9
+  "approach_dir_err_deg": 46.5,
+  "mug_to_saucer_xy_at_release": 0.0006784678486220586,
+  "mug_height_above_table_at_release_mm": 6.0
  },
  {
   "clip": "IMG_0834",
   "steps": 547,
   "sim_seconds": 10.92,
-  "wall_seconds": 41.9,
-  "right_wrist_track_err_mean": 0.01689872145652771,
-  "right_wrist_track_err_p95": 0.03625712003558871,
+  "wall_seconds": 49.8,
+  "right_wrist_track_err_mean": 0.02080588974058628,
+  "right_wrist_track_err_p95": 0.03868727460503577,
   "mug_final": [
-   0.164000004529953,
-   0.32499998807907104,
+   0.1599999964237213,
+   0.33000001311302185,
    0.7519999742507935
   ],
   "saucer": [
@@ -146,16 +172,103 @@
    0.32,
    0.74
   ],
-  "mug_on_saucer_final_xy": 0.006018185077717428,
+  "mug_on_saucer_final_xy": 0.013103439562800332,
   "workspace_shift_xy": [
    0.025,
    0.094
   ],
+  "side_grip_rot_deg": 0.0,
   "grip": {
    "closure": {
-    "thumb": 0.0,
+    "thumb": 0.19,
     "index": 0.33,
     "middle": 0.31
+   },
+   "touched": {
+    "thumb": true,
+    "index": true,
+    "middle": true
+   },
+   "backoff": 0.004,
+   "lift": 0.0
+  },
+  "landing_err_iter1": 0.1738,
+  "mug_path_err_p90_iter1": 0.2259,
+  "grasp_residual_iter1": 0.1455,
+  "release_tilt_deg_iter1": 12.2,
+  "landing_err_iter2": 0.1271,
+  "mug_path_err_p90_iter2": 0.276,
+  "grasp_residual_iter2": 0.0408,
+  "release_tilt_deg_iter2": 16.2,
+  "landing_err_iter3": 0.0354,
+  "mug_path_err_p90_iter3": 0.1683,
+  "grasp_residual_iter3": 0.0098,
+  "release_tilt_deg_iter3": 11.9,
+  "landing_err_iter4": 0.0276,
+  "mug_path_err_p90_iter4": 0.0932,
+  "grasp_residual_iter4": 0.0039,
+  "release_tilt_deg_iter4": 8.9,
+  "landing_err_iter5": 0.0146,
+  "mug_path_err_p90_iter5": 0.0509,
+  "grasp_residual_iter5": 0.0036,
+  "release_tilt_deg_iter5": 8.7,
+  "landing_err_iter6": 0.0101,
+  "mug_path_err_p90_iter6": 0.0364,
+  "grasp_residual_iter6": 0.0036,
+  "release_tilt_deg_iter6": 7.9,
+  "dryrun_pass_used": 6,
+  "mug_path_err_p90": 0.0364,
+  "landing_err_dryrun": 0.0101,
+  "grasp_shift_xyz": [
+   -0.101,
+   -0.062,
+   -0.032
+  ],
+  "carry_warp_xy": 0.11346717224574805,
+  "carry_warp_z": 0.18837598866418312,
+  "mug_path_human": true,
+  "human_approach_dir_w": [
+   -0.955,
+   0.295
+  ],
+  "hand_mug_gap_mm": 1.8,
+  "finger_gap_mm": {
+   "thumb": 5.1,
+   "index": 1.8,
+   "middle": Infinity
+  },
+  "approach_dir_err_deg": 82.8,
+  "mug_to_saucer_xy_at_release": 0.013103439562800332,
+  "mug_height_above_table_at_release_mm": -1.4
+ },
+ {
+  "clip": "IMG_0835",
+  "steps": 362,
+  "sim_seconds": 7.22,
+  "wall_seconds": 33.4,
+  "right_wrist_track_err_mean": 0.0017059559468179941,
+  "right_wrist_track_err_p95": 0.00520622471813112,
+  "mug_final": [
+   0.19099999964237213,
+   0.32600000500679016,
+   0.7519999742507935
+  ],
+  "saucer": [
+   0.196,
+   0.325,
+   0.74
+  ],
+  "mug_on_saucer_final_xy": 0.005482631009848447,
+  "workspace_shift_xy": [
+   0.049,
+   0.094
+  ],
+  "side_grip_rot_deg": 53.7,
+  "grip": {
+   "closure": {
+    "thumb": 0.14,
+    "index": 0.31,
+    "middle": 0.37
    },
    "touched": {
     "thumb": true,
@@ -165,120 +278,65 @@
    "backoff": 0.0,
    "lift": 0.0
   },
-  "landing_err_iter0": 0.17,
-  "grasp_residual_iter0": 0.1455,
-  "landing_err_iter1": 0.1319,
-  "grasp_residual_iter1": 0.0441,
-  "landing_err_iter2": 0.0514,
-  "grasp_residual_iter2": 0.0129,
-  "landing_err_iter3": 0.0243,
-  "grasp_residual_iter3": 0.0049,
-  "landing_err_iter4": 0.0089,
-  "grasp_residual_iter4": 0.0048,
-  "landing_err_iter5": 0.0068,
-  "grasp_residual_iter5": 0.002,
-  "landing_err_dryrun": 0.0068,
+  "landing_err_iter1": 0.1122,
+  "mug_path_err_p90_iter1": 0.1069,
+  "grasp_residual_iter1": 0.0891,
+  "release_tilt_deg_iter1": 34.4,
+  "landing_err_iter2": 0.0642,
+  "mug_path_err_p90_iter2": 0.0773,
+  "grasp_residual_iter2": 0.0053,
+  "release_tilt_deg_iter2": 21.2,
+  "landing_err_iter3": 0.0335,
+  "mug_path_err_p90_iter3": 0.0369,
+  "grasp_residual_iter3": 0.0001,
+  "release_tilt_deg_iter3": 13.2,
+  "landing_err_iter4": 0.0184,
+  "mug_path_err_p90_iter4": 0.0275,
+  "grasp_residual_iter4": 0.0,
+  "release_tilt_deg_iter4": 8.2,
+  "landing_err_iter5": 0.0113,
+  "mug_path_err_p90_iter5": 0.0209,
+  "grasp_residual_iter5": 0.0,
+  "release_tilt_deg_iter5": 5.1,
+  "landing_err_iter6": 0.0078,
+  "mug_path_err_p90_iter6": 0.0131,
+  "grasp_residual_iter6": 0.0,
+  "release_tilt_deg_iter6": 3.2,
+  "dryrun_pass_used": 6,
+  "mug_path_err_p90": 0.0131,
+  "landing_err_dryrun": 0.0078,
   "grasp_shift_xyz": [
-   -0.101,
-   -0.058,
-   -0.038
+   0.004,
+   -0.072,
+   0.054
   ],
-  "carry_warp_xy": 0.11265141705704143,
-  "carry_warp_z": 0.07733121395111109,
-  "human_approach_dir_w": [
-   -0.955,
-   0.295
-  ],
-  "hand_mug_gap_mm": -1.5,
-  "finger_gap_mm": {
-   "thumb": -1.5,
-   "index": 1.7,
-   "middle": -1.0
-  },
-  "approach_dir_err_deg": 82.2,
-  "mug_to_saucer_xy_at_release": 0.006018185077717428,
-  "mug_height_above_table_at_release_mm": -5.5
- },
- {
-  "clip": "IMG_0835",
-  "steps": 362,
-  "sim_seconds": 7.22,
-  "wall_seconds": 28.0,
-  "right_wrist_track_err_mean": 0.0023729202803224325,
-  "right_wrist_track_err_p95": 0.005824071168899533,
-  "mug_final": [
-   0.18799999356269836,
-   0.32100000977516174,
-   0.7519999742507935
-  ],
-  "saucer": [
-   0.196,
-   0.325,
-   0.74
-  ],
-  "mug_on_saucer_final_xy": 0.009294524286415747,
-  "workspace_shift_xy": [
-   0.049,
-   0.094
-  ],
-  "grip": {
-   "closure": {
-    "thumb": 0.0,
-    "index": 0.16,
-    "middle": 0.17
-   },
-   "touched": {
-    "thumb": true,
-    "index": true,
-    "middle": true
-   },
-   "backoff": 0.0,
-   "lift": 0.004
-  },
-  "landing_err_iter0": 0.0763,
-  "grasp_residual_iter0": 0.1301,
-  "landing_err_iter1": 0.0699,
-  "grasp_residual_iter1": 0.0141,
-  "landing_err_iter2": 0.0462,
-  "grasp_residual_iter2": 0.0066,
-  "landing_err_iter3": 0.0294,
-  "grasp_residual_iter3": 0.0053,
-  "landing_err_iter4": 0.0198,
-  "grasp_residual_iter4": 0.0021,
-  "landing_err_iter5": 0.0126,
-  "grasp_residual_iter5": 0.0001,
-  "landing_err_dryrun": 0.0126,
-  "grasp_shift_xyz": [
-   -0.046,
-   -0.095,
-   0.09
-  ],
-  "carry_warp_xy": 0.21952728152484807,
-  "carry_warp_z": -0.05386486768722509,
+  "carry_warp_xy": 0.1600824115091317,
+  "carry_warp_z": 0.02406755649706601,
+  "mug_path_human": true,
   "human_approach_dir_w": [
    -0.96,
    -0.28
   ],
-  "hand_mug_gap_mm": 0.5,
+  "hand_mug_gap_mm": 3.7,
   "finger_gap_mm": {
-   "thumb": 0.5,
-   "index": 16.6,
-   "middle": 13.7
+   "thumb": 3.7,
+   "index": 1.1,
+   "middle": 4.3
   },
-  "approach_dir_err_deg": 76.9,
-  "mug_to_saucer_xy_at_release": 0.009294524286415747,
-  "mug_height_above_table_at_release_mm": 5.3
+  "approach_dir_err_deg": 43.9,
+  "mug_to_saucer_xy_at_release": 0.005482645625612787,
+  "mug_height_above_table_at_release_mm": 2.8
  },
  {
   "clip": "IMG_0836",
   "steps": 354,
   "sim_seconds": 7.0600000000000005,
-  "wall_seconds": 27.4,
-  "right_wrist_track_err_mean": 0.001698227133601904,
-  "right_wrist_track_err_p95": 0.0031592456740327153,
+  "wall_seconds": 32.6,
+  "right_wrist_track_err_mean": 0.001537288073450327,
+  "right_wrist_track_err_p95": 0.0031700643943622705,
   "mug_final": [
-   0.11800000071525574,
-   0.32600000500679016,
+   0.11900000274181366,
+   0.3179999887943268,
    0.7519999742507935
   ],
   "saucer": [
@@ -286,16 +344,17 @@
    0.32,
    0.74
   ],
-  "mug_on_saucer_final_xy": 0.008798742524694585,
+  "mug_on_saucer_final_xy": 0.005308480356650542,
   "workspace_shift_xy": [
    -0.018,
    0.111
   ],
+  "side_grip_rot_deg": 26.1,
   "grip": {
    "closure": {
-    "thumb": 0.0,
-    "index": 0.25,
-    "middle": 0.12
+    "thumb": 0.18,
+    "index": 0.31,
+    "middle": 0.37
    },
    "touched": {
     "thumb": true,
@@ -303,46 +362,55 @@
     "middle": true
    },
    "backoff": 0.0,
-   "lift": 0.005
+   "lift": 0.0
   },
-  "landing_err_iter0": 0.0847,
-  "grasp_residual_iter0": 0.0996,
-  "landing_err_iter1": 0.0995,
-  "grasp_residual_iter1": 0.0111,
-  "landing_err_iter2": 0.0104,
-  "grasp_residual_iter2": 0.0022,
-  "landing_err_dryrun": 0.0104,
+  "landing_err_iter1": 0.073,
+  "mug_path_err_p90_iter1": 0.1036,
+  "grasp_residual_iter1": 0.0882,
+  "release_tilt_deg_iter1": 14.3,
+  "landing_err_iter2": 0.0889,
+  "mug_path_err_p90_iter2": 0.0907,
+  "grasp_residual_iter2": 0.0011,
+  "release_tilt_deg_iter2": 3.8,
+  "landing_err_iter3": 0.0119,
+  "mug_path_err_p90_iter3": 0.0155,
+  "grasp_residual_iter3": 0.0,
+  "release_tilt_deg_iter3": 0.1,
+  "dryrun_pass_used": 3,
+  "mug_path_err_p90": 0.0155,
+  "landing_err_dryrun": 0.0119,
   "grasp_shift_xyz": [
-   -0.038,
-   -0.071,
-   0.065
+   -0.022,
+   -0.073,
+   0.044
   ],
-  "carry_warp_xy": 0.03685231496288194,
-  "carry_warp_z": 0.013485145092010598,
+  "carry_warp_xy": 0.03527452408197322,
+  "carry_warp_z": 0.03186655664499481,
+  "mug_path_human": true,
   "human_approach_dir_w": [
    -0.991,
    0.136
   ],
-  "hand_mug_gap_mm": 1.1,
+  "hand_mug_gap_mm": 3.9,
   "finger_gap_mm": {
-   "thumb": 1.1,
-   "index": 1.1,
-   "middle": 1.2
+   "thumb": 3.9,
+   "index": 0.6,
+   "middle": 4.3
   },
-  "approach_dir_err_deg": 54.0,
-  "mug_to_saucer_xy_at_release": 0.008798742524694585,
-  "mug_height_above_table_at_release_mm": 10.0
+  "approach_dir_err_deg": 45.1,
+  "mug_to_saucer_xy_at_release": 0.005308564359819515,
+  "mug_height_above_table_at_release_mm": 11.2
  },
  {
   "clip": "IMG_0837",
   "steps": 309,
   "sim_seconds": 6.16,
-  "wall_seconds": 24.0,
-  "right_wrist_track_err_mean": 0.0022694191429764032,
-  "right_wrist_track_err_p95": 0.004124509077519178,
+  "wall_seconds": 28.8,
+  "right_wrist_track_err_mean": 0.0012842671712860465,
+  "right_wrist_track_err_p95": 0.0022446794435381882,
   "mug_final": [
-   0.12700000405311584,
-   0.25999999046325684,
+   0.12300000339746475,
+   0.2549999952316284,
    0.7519999742507935
   ],
   "saucer": [
@@ -350,16 +418,17 @@
    0.259,
    0.74
   ],
-  "mug_on_saucer_final_xy": 0.00046121059937121454,
+  "mug_on_saucer_final_xy": 0.005586406497864162,
   "workspace_shift_xy": [
    -0.012,
    0.035
   ],
+  "side_grip_rot_deg": 38.7,
   "grip": {
    "closure": {
-    "thumb": 0.0,
-    "index": 0.21,
-    "middle": 0.02
+    "thumb": 0.19,
+    "index": 0.3,
+    "middle": 0.37
    },
    "touched": {
     "thumb": true,
@@ -367,52 +436,55 @@
     "middle": true
    },
    "backoff": 0.0,
-   "lift": 0.003
+   "lift": 0.0
   },
-  "landing_err_iter0": 0.0555,
-  "grasp_residual_iter0": 0.1161,
-  "landing_err_iter1": 0.055,
-  "grasp_residual_iter1": 0.0047,
-  "landing_err_iter2": 0.0218,
-  "grasp_residual_iter2": 0.0034,
-  "landing_err_iter3": 0.0095,
-  "grasp_residual_iter3": 0.0042,
-  "landing_err_iter4": 0.0061,
-  "grasp_residual_iter4": 0.004,
-  "landing_err_iter5": 0.0046,
-  "grasp_residual_iter5": 0.0,
-  "landing_err_dryrun": 0.0046,
+  "landing_err_iter1": 0.054,
+  "mug_path_err_p90_iter1": 0.1011,
+  "grasp_residual_iter1": 0.0937,
+  "release_tilt_deg_iter1": 17.4,
+  "landing_err_iter2": 0.035,
+  "mug_path_err_p90_iter2": 0.0825,
+  "grasp_residual_iter2": 0.0057,
+  "release_tilt_deg_iter2": 6.4,
+  "landing_err_iter3": 0.0102,
+  "mug_path_err_p90_iter3": 0.0191,
+  "grasp_residual_iter3": 0.0001,
+  "release_tilt_deg_iter3": 2.4,
+  "dryrun_pass_used": 3,
+  "mug_path_err_p90": 0.0191,
+  "landing_err_dryrun": 0.0102,
   "grasp_shift_xyz": [
-   -0.057,
-   -0.069,
-   0.081
+   -0.024,
+   -0.074,
+   0.054
   ],
-  "carry_warp_xy": 0.05595188628209492,
-  "carry_warp_z": -0.03129950284957861,
+  "carry_warp_xy": 0.03213982706031259,
+  "carry_warp_z": 0.02057485193533772,
+  "mug_path_human": true,
   "human_approach_dir_w": [
    -0.997,
    0.078
   ],
-  "hand_mug_gap_mm": 1.1,
+  "hand_mug_gap_mm": 3.7,
   "finger_gap_mm": {
-   "thumb": 1.1,
-   "index": 10.2,
-   "middle": 3.1
+   "thumb": 3.7,
+   "index": 3.1,
+   "middle": 4.5
   },
-  "approach_dir_err_deg": 70.6,
-  "mug_to_saucer_xy_at_release": 0.00046121059937121454,
-  "mug_height_above_table_at_release_mm": 4.4
+  "approach_dir_err_deg": 52.3,
+  "mug_to_saucer_xy_at_release": 0.005586406497864162,
+  "mug_height_above_table_at_release_mm": 8.8
  },
  {
   "clip": "IMG_0838",
   "steps": 627,
   "sim_seconds": 12.52,
-  "wall_seconds": 48.1,
-  "right_wrist_track_err_mean": 0.0021742333192378283,
-  "right_wrist_track_err_p95": 0.007173372525721786,
+  "wall_seconds": 57.9,
+  "right_wrist_track_err_mean": 0.0020854678004980087,
+  "right_wrist_track_err_p95": 0.007173613598570225,
   "mug_final": [
-   0.1340000033378601,
-   0.31700000166893005,
+   0.13600000739097595,
+   0.3149999976158142,
    0.7519999742507935
   ],
   "saucer": [
@@ -420,82 +492,17 @@
    0.315,
    0.74
   ],
-  "mug_on_saucer_final_xy": 0.0023825268734751215,
+  "mug_on_saucer_final_xy": 0.00046054404674706554,
   "workspace_shift_xy": [
    0.019,
    0.12
   ],
+  "side_grip_rot_deg": 29.1,
   "grip": {
    "closure": {
-    "thumb": 0.0,
-    "index": 0.24,
-    "middle": 0.0
-   },
-   "touched": {
-    "thumb": true,
-    "index": true,
-    "middle": true
-   },
-   "backoff": 0.0,
-   "lift": 0.008
-  },
-  "landing_err_iter0": 0.0854,
-  "grasp_residual_iter0": 0.1224,
-  "landing_err_iter1": 0.1208,
-  "grasp_residual_iter1": 0.0108,
-  "landing_err_iter2": 0.0105,
-  "grasp_residual_iter2": 0.0041,
-  "landing_err_iter3": 0.0042,
-  "grasp_residual_iter3": 0.0,
-  "landing_err_dryrun": 0.0042,
-  "grasp_shift_xyz": [
-   -0.033,
-   -0.093,
-   0.079
-  ],
-  "carry_warp_xy": 0.03230048898476613,
-  "carry_warp_z": -0.01905636262893662,
-  "human_approach_dir_w": [
-   -0.999,
-   -0.054
-  ],
-  "hand_mug_gap_mm": -0.5,
-  "finger_gap_mm": {
-   "thumb": -0.5,
-   "index": 5.7,
-   "middle": 11.0
-  },
-  "approach_dir_err_deg": 69.3,
-  "mug_to_saucer_xy_at_release": 0.002388224822211441,
-  "mug_height_above_table_at_release_mm": 4.3
- },
- {
-  "clip": "IMG_0839",
-  "steps": 437,
-  "sim_seconds": 8.72,
-  "wall_seconds": 33.2,
-  "right_wrist_track_err_mean": 0.002311012474820018,
-  "right_wrist_track_err_p95": 0.0023713283590041092,
-  "mug_final": [
-   0.13300000131130219,
-   0.32499998807907104,
-   0.7519999742507935
-  ],
-  "saucer": [
-   0.137,
-   0.32,
-   0.74
-  ],
-  "mug_on_saucer_final_xy": 0.00651389575632784,
-  "workspace_shift_xy": [
-   -0.003,
-   0.09
-  ],
-  "grip": {
-   "closure": {
-    "thumb": 0.0,
-    "index": 0.25,
-    "middle": 0.0
+    "thumb": 0.09,
+    "index": 0.32,
+    "middle": 0.36
    },
    "touched": {
     "thumb": true,
@@ -505,44 +512,131 @@
    "backoff": 0.0,
    "lift": 0.007
   },
-  "landing_err_iter0": 0.0837,
-  "grasp_residual_iter0": 0.1037,
-  "landing_err_iter1": 0.1019,
-  "grasp_residual_iter1": 0.0086,
-  "landing_err_iter2": 0.008,
-  "grasp_residual_iter2": 0.0019,
-  "landing_err_dryrun": 0.008,
+  "landing_err_iter1": 0.0779,
+  "mug_path_err_p90_iter1": 0.122,
+  "grasp_residual_iter1": 0.1132,
+  "release_tilt_deg_iter1": 4.2,
+  "landing_err_iter2": 0.1052,
+  "mug_path_err_p90_iter2": 0.1069,
+  "grasp_residual_iter2": 0.0045,
+  "release_tilt_deg_iter2": 2.1,
+  "landing_err_iter3": 0.013,
+  "mug_path_err_p90_iter3": 0.0154,
+  "grasp_residual_iter3": 0.0004,
+  "release_tilt_deg_iter3": 0.1,
+  "landing_err_iter4": 0.001,
+  "mug_path_err_p90_iter4": 0.0024,
+  "grasp_residual_iter4": 0.0001,
+  "release_tilt_deg_iter4": 0.0,
+  "dryrun_pass_used": 4,
+  "mug_path_err_p90": 0.0024,
+  "landing_err_dryrun": 0.001,
   "grasp_shift_xyz": [
-   -0.05,
-   -0.06,
-   0.075
+   -0.017,
+   -0.096,
+   0.055
   ],
-  "carry_warp_xy": 0.027722608044126358,
-  "carry_warp_z": -0.008663881301879783,
+  "carry_warp_xy": 0.02872259587979398,
+  "carry_warp_z": 0.05049262073377822,
+  "mug_path_human": true,
+  "human_approach_dir_w": [
+   -0.999,
+   -0.054
+  ],
+  "hand_mug_gap_mm": 3.7,
+  "finger_gap_mm": {
+   "thumb": 3.7,
+   "index": Infinity,
+   "middle": 4.2
+  },
+  "approach_dir_err_deg": 60.4,
+  "mug_to_saucer_xy_at_release": 0.00046054404674706554,
+  "mug_height_above_table_at_release_mm": 1.7
+ },
+ {
+  "clip": "IMG_0839",
+  "steps": 437,
+  "sim_seconds": 8.72,
+  "wall_seconds": 40.1,
+  "right_wrist_track_err_mean": 0.0015308937290683389,
+  "right_wrist_track_err_p95": 0.002046581159811467,
+  "mug_final": [
+   0.13199999928474426,
+   0.3160000145435333,
+   0.7519999742507935
+  ],
+  "saucer": [
+   0.137,
+   0.32,
+   0.74
+  ],
+  "mug_on_saucer_final_xy": 0.00575958203446055,
+  "workspace_shift_xy": [
+   -0.003,
+   0.09
+  ],
+  "side_grip_rot_deg": 30.0,
+  "grip": {
+   "closure": {
+    "thumb": 0.15,
+    "index": 0.32,
+    "middle": 0.36
+   },
+   "touched": {
+    "thumb": true,
+    "index": true,
+    "middle": true
+   },
+   "backoff": 0.0,
+   "lift": 0.0
+  },
+  "landing_err_iter1": 0.0653,
+  "mug_path_err_p90_iter1": 0.1038,
+  "grasp_residual_iter1": 0.0872,
+  "release_tilt_deg_iter1": 9.6,
+  "landing_err_iter2": 0.0875,
+  "mug_path_err_p90_iter2": 0.0886,
+  "grasp_residual_iter2": 0.0005,
+  "release_tilt_deg_iter2": 2.0,
+  "landing_err_iter3": 0.0099,
+  "mug_path_err_p90_iter3": 0.0107,
+  "grasp_residual_iter3": 0.0,
+  "release_tilt_deg_iter3": 0.1,
+  "dryrun_pass_used": 3,
+  "mug_path_err_p90": 0.0107,
+  "landing_err_dryrun": 0.0099,
+  "grasp_shift_xyz": [
+   -0.033,
+   -0.066,
+   0.047
+  ],
+  "carry_warp_xy": 0.04237767027031413,
+  "carry_warp_z": 0.0432596495790232,
+  "mug_path_human": true,
   "human_approach_dir_w": [
    -0.945,
    0.327
   ],
-  "hand_mug_gap_mm": 0.2,
+  "hand_mug_gap_mm": 3.8,
   "finger_gap_mm": {
-   "thumb": 0.2,
-   "index": 1.4,
-   "middle": 5.4
+   "thumb": 3.8,
+   "index": 2.6,
+   "middle": 4.4
   },
-  "approach_dir_err_deg": 56.9,
-  "mug_to_saucer_xy_at_release": 0.00651395729921137,
-  "mug_height_above_table_at_release_mm": 8.0
+  "approach_dir_err_deg": 47.3,
+  "mug_to_saucer_xy_at_release": 0.005759593811198639,
+  "mug_height_above_table_at_release_mm": 8.5
  },
  {
   "clip": "IMG_0840",
   "steps": 532,
   "sim_seconds": 10.620000000000001,
-  "wall_seconds": 40.6,
-  "right_wrist_track_err_mean": 0.002296332735568285,
-  "right_wrist_track_err_p95": 0.005083536030724645,
+  "wall_seconds": 49.2,
+  "right_wrist_track_err_mean": 0.001590029802173376,
+  "right_wrist_track_err_p95": 0.00417891528923064,
   "mug_final": [
-   0.19499999284744263,
-   0.25999999046325684,
+   0.19599999487400055,
+   0.2630000114440918,
    0.7519999742507935
   ],
   "saucer": [
@@ -550,278 +644,17 @@
    0.264,
    0.74
   ],
-  "mug_on_saucer_final_xy": 0.0038014306187153144,
+  "mug_on_saucer_final_xy": 0.0006599687876738435,
   "workspace_shift_xy": [
    0.031,
    0.07
   ],
+  "side_grip_rot_deg": 35.8,
   "grip": {
    "closure": {
-    "thumb": 0.0,
-    "index": 0.24,
-    "middle": 0.04
-   },
-   "touched": {
-    "thumb": true,
-    "index": true,
-    "middle": true
-   },
-   "backoff": 0.0,
-   "lift": 0.01
-  },
-  "landing_err_iter0": 0.075,
-  "grasp_residual_iter0": 0.1164,
-  "landing_err_iter1": 0.1138,
-  "grasp_residual_iter1": 0.0051,
-  "landing_err_iter2": 0.0057,
-  "grasp_residual_iter2": 0.0002,
-  "landing_err_dryrun": 0.0057,
-  "grasp_shift_xyz": [
-   -0.041,
-   -0.085,
-   0.075
-  ],
-  "carry_warp_xy": 0.05000770046010262,
-  "carry_warp_z": -0.01220731782913198,
-  "human_approach_dir_w": [
-   -0.995,
-   -0.098
-  ],
-  "hand_mug_gap_mm": -1.1,
-  "finger_gap_mm": {
-   "thumb": -1.1,
-   "index": 12.3,
-   "middle": Infinity
-  },
-  "approach_dir_err_deg": 73.7,
-  "mug_to_saucer_xy_at_release": 0.0038014228940705,
-  "mug_height_above_table_at_release_mm": 5.6
- },
- {
-  "clip": "IMG_0841",
-  "steps": 576,
-  "sim_seconds": 11.5,
-  "wall_seconds": 43.9,
-  "right_wrist_track_err_mean": 0.003281966783106327,
-  "right_wrist_track_err_p95": 0.017672533448785527,
-  "mug_final": [
-   0.17499999701976776,
-   0.3160000145435333,
-   0.7519999742507935
-  ],
-  "saucer": [
-   0.175,
-   0.313,
-   0.74
-  ],
-  "mug_on_saucer_final_xy": 0.003655679972442401,
-  "workspace_shift_xy": [
-   0.051,
-   0.12
-  ],
-  "grip": {
-   "closure": {
-    "thumb": 0.0,
-    "index": 0.14,
-    "middle": 0.16
-   },
-   "touched": {
-    "thumb": true,
-    "index": true,
-    "middle": true
-   },
-   "backoff": 0.0,
-   "lift": 0.003
-  },
-  "landing_err_iter0": 0.09,
-  "grasp_residual_iter0": 0.1199,
-  "landing_err_iter1": 0.1186,
-  "grasp_residual_iter1": 0.0092,
-  "landing_err_iter2": 0.0094,
-  "grasp_residual_iter2": 0.0051,
-  "landing_err_iter3": 0.0076,
-  "grasp_residual_iter3": 0.0034,
-  "landing_err_dryrun": 0.0076,
-  "grasp_shift_xyz": [
-   -0.029,
-   -0.086,
-   0.083
-  ],
-  "carry_warp_xy": 0.027741787123357557,
-  "carry_warp_z": -0.03448800516128525,
-  "human_approach_dir_w": [
-   -0.997,
-   -0.072
-  ],
-  "hand_mug_gap_mm": 1.9,
-  "finger_gap_mm": {
-   "thumb": 1.9,
-   "index": -10.6,
-   "middle": -11.6
-  },
-  "approach_dir_err_deg": 72.0,
-  "mug_to_saucer_xy_at_release": 0.003655679972442401,
-  "mug_height_above_table_at_release_mm": 10.1
- },
- {
-  "clip": "IMG_0842",
-  "steps": 477,
-  "sim_seconds": 9.52,
-  "wall_seconds": 36.7,
-  "right_wrist_track_err_mean": 0.0027037987019866705,
-  "right_wrist_track_err_p95": 0.010993678076192729,
-  "mug_final": [
-   0.09300000220537186,
-   0.3160000145435333,
-   0.7519999742507935
-  ],
-  "saucer": [
-   0.095,
-   0.313,
-   0.74
-  ],
-  "mug_on_saucer_final_xy": 0.003551388336694067,
-  "workspace_shift_xy": [
-   -0.038,
-   0.138
-  ],
-  "grip": {
-   "closure": {
-    "thumb": 0.0,
-    "index": 0.28,
-    "middle": 0.15
-   },
-   "touched": {
-    "thumb": true,
-    "index": true,
-    "middle": true
-   },
-   "backoff": 0.0,
-   "lift": 0.011
-  },
-  "landing_err_iter0": 0.0909,
-  "grasp_residual_iter0": 0.1303,
-  "landing_err_iter1": 0.1278,
-  "grasp_residual_iter1": 0.0369,
-  "landing_err_iter2": 0.037,
-  "grasp_residual_iter2": 0.0062,
-  "landing_err_iter3": 0.006,
-  "grasp_residual_iter3": 0.0,
-  "landing_err_dryrun": 0.006,
-  "grasp_shift_xyz": [
-   -0.073,
-   -0.068,
-   0.075
-  ],
-  "carry_warp_xy": 0.044547053881560904,
-  "carry_warp_z": 0.009777443885803372,
-  "human_approach_dir_w": [
-   -0.877,
-   0.481
-  ],
-  "hand_mug_gap_mm": -5.6,
-  "finger_gap_mm": {
-   "thumb": -5.6,
-   "index": Infinity,
-   "middle": 5.3
-  },
-  "approach_dir_err_deg": 62.0,
-  "mug_to_saucer_xy_at_release": 0.0035513482374510807,
-  "mug_height_above_table_at_release_mm": 5.4
- },
- {
-  "clip": "IMG_0843",
-  "steps": 449,
-  "sim_seconds": 8.96,
-  "wall_seconds": 34.3,
-  "right_wrist_track_err_mean": 0.004304278641939163,
-  "right_wrist_track_err_p95": 0.014760689716786143,
-  "mug_final": [
-   0.07199999690055847,
-   0.3190000057220459,
-   0.7519999742507935
-  ],
-  "saucer": [
-   0.072,
-   0.318,
-   0.74
-  ],
-  "mug_on_saucer_final_xy": 0.0010544806629504938,
-  "workspace_shift_xy": [
-   -0.036,
-   0.12
-  ],
-  "grip": {
-   "closure": {
-    "thumb": 0.0,
-    "index": 0.26,
-    "middle": 0.12
-   },
-   "touched": {
-    "thumb": true,
-    "index": true,
-    "middle": true
-   },
-   "backoff": 0.0,
-   "lift": 0.01
-  },
-  "landing_err_iter0": 0.0909,
-  "grasp_residual_iter0": 0.1143,
-  "landing_err_iter1": 0.1114,
-  "grasp_residual_iter1": 0.0149,
-  "landing_err_iter2": 0.0145,
-  "grasp_residual_iter2": 0.001,
-  "landing_err_iter3": 0.0011,
-  "grasp_residual_iter3": 0.0,
-  "landing_err_dryrun": 0.0011,
-  "grasp_shift_xyz": [
-   -0.076,
-   -0.063,
-   0.069
-  ],
-  "carry_warp_xy": 0.035255027412620904,
-  "carry_warp_z": 0.013103800296783596,
-  "human_approach_dir_w": [
-   -0.867,
-   0.498
-  ],
-  "hand_mug_gap_mm": -4.2,
-  "finger_gap_mm": {
-   "thumb": -4.2,
-   "index": Infinity,
-   "middle": 4.9
-  },
-  "approach_dir_err_deg": 60.6,
-  "mug_to_saucer_xy_at_release": 0.0010544947737320984,
-  "mug_height_above_table_at_release_mm": 1.5
- },
- {
-  "clip": "IMG_0844",
-  "steps": 491,
-  "sim_seconds": 9.8,
-  "wall_seconds": 37.9,
-  "right_wrist_track_err_mean": 0.003422678681090474,
-  "right_wrist_track_err_p95": 0.010352762276306727,
-  "mug_final": [
-   0.06499999761581421,
-   0.21199999749660492,
-   0.7519999742507935
-  ],
-  "saucer": [
-   0.068,
-   0.212,
-   0.74
-  ],
-  "mug_on_saucer_final_xy": 0.0028915348802077256,
-  "workspace_shift_xy": [
-   -0.137,
-   0.117
-  ],
-  "grip": {
-   "closure": {
-    "thumb": 0.0,
-    "index": 0.21,
-    "middle": 0.0
+    "thumb": 0.12,
+    "index": 0.35,
+    "middle": 0.36
    },
    "touched": {
     "thumb": true,
@@ -831,63 +664,75 @@
    "backoff": 0.0,
    "lift": 0.002
   },
-  "landing_err_iter0": 0.0957,
-  "grasp_residual_iter0": 0.1123,
-  "landing_err_iter1": 0.1077,
-  "grasp_residual_iter1": 0.011,
-  "landing_err_iter2": 0.0157,
-  "grasp_residual_iter2": 0.0016,
-  "landing_err_iter3": 0.0031,
-  "grasp_residual_iter3": 0.0,
-  "landing_err_dryrun": 0.0031,
+  "landing_err_iter1": 0.0427,
+  "mug_path_err_p90_iter1": 0.1043,
+  "grasp_residual_iter1": 0.0971,
+  "release_tilt_deg_iter1": 20.5,
+  "landing_err_iter2": 0.0816,
+  "mug_path_err_p90_iter2": 0.089,
+  "grasp_residual_iter2": 0.0059,
+  "release_tilt_deg_iter2": 6.5,
+  "landing_err_iter3": 0.0183,
+  "mug_path_err_p90_iter3": 0.0195,
+  "grasp_residual_iter3": 0.0001,
+  "release_tilt_deg_iter3": 0.3,
+  "landing_err_iter4": 0.0021,
+  "mug_path_err_p90_iter4": 0.0033,
+  "grasp_residual_iter4": 0.0,
+  "release_tilt_deg_iter4": 0.0,
+  "dryrun_pass_used": 4,
+  "mug_path_err_p90": 0.0033,
+  "landing_err_dryrun": 0.0021,
   "grasp_shift_xyz": [
-   -0.086,
-   -0.001,
-   0.083
+   -0.025,
+   -0.088,
+   0.039
   ],
-  "carry_warp_xy": 0.026680075318300033,
-  "carry_warp_z": 0.007883863925933987,
+  "carry_warp_xy": 0.04320131435682498,
+  "carry_warp_z": 0.02937024233680266,
+  "mug_path_human": true,
   "human_approach_dir_w": [
-   -0.614,
-   0.79
+   -0.995,
+   -0.098
   ],
-  "hand_mug_gap_mm": 0.1,
+  "hand_mug_gap_mm": 3.6,
   "finger_gap_mm": {
-   "thumb": 0.1,
-   "index": -9.5,
-   "middle": -0.2
+   "thumb": 3.6,
+   "index": Infinity,
+   "middle": 4.3
   },
-  "approach_dir_err_deg": 70.7,
-  "mug_to_saucer_xy_at_release": 0.0028915330639290456,
-  "mug_height_above_table_at_release_mm": -0.9
+  "approach_dir_err_deg": 63.2,
+  "mug_to_saucer_xy_at_release": 0.0006599687876738435,
+  "mug_height_above_table_at_release_mm": 2.6
  },
  {
-  "clip": "IMG_0846",
-  "steps": 769,
-  "sim_seconds": 15.36,
-  "wall_seconds": 59.2,
-  "right_wrist_track_err_mean": 0.0026666356716305017,
-  "right_wrist_track_err_p95": 0.007624792493879801,
+  "clip": "IMG_0841",
+  "steps": 576,
+  "sim_seconds": 11.5,
+  "wall_seconds": 53.4,
+  "right_wrist_track_err_mean": 0.00318291038274765,
+  "right_wrist_track_err_p95": 0.017672284413129073,
   "mug_final": [
-   0.12600000202655792,
-   0.2370000034570694,
+   0.17599999904632568,
+   0.31200000643730164,
    0.7519999742507935
   ],
   "saucer": [
-   0.129,
-   0.236,
+   0.175,
+   0.313,
    0.74
   ],
-  "mug_on_saucer_final_xy": 0.002989783517713571,
+  "mug_on_saucer_final_xy": 0.0007835363441690183,
   "workspace_shift_xy": [
-   -0.031,
-   0.025
+   0.051,
+   0.12
   ],
+  "side_grip_rot_deg": 54.9,
   "grip": {
    "closure": {
-    "thumb": 0.0,
-    "index": 0.27,
-    "middle": 0.04
+    "thumb": 0.09,
+    "index": 0.32,
+    "middle": 0.36
    },
    "touched": {
     "thumb": true,
@@ -895,36 +740,359 @@
     "middle": true
    },
    "backoff": 0.0,
-   "lift": 0.008
+   "lift": 0.007
   },
-  "landing_err_iter0": 0.0701,
-  "grasp_residual_iter0": 0.1324,
-  "landing_err_iter1": 0.127,
-  "grasp_residual_iter1": 0.0054,
-  "landing_err_iter2": 0.0135,
-  "grasp_residual_iter2": 0.0047,
-  "landing_err_iter3": 0.0048,
+  "landing_err_iter1": 0.0734,
+  "mug_path_err_p90_iter1": 0.1058,
+  "grasp_residual_iter1": 0.0913,
+  "release_tilt_deg_iter1": 29.7,
+  "landing_err_iter2": 0.0931,
+  "mug_path_err_p90_iter2": 0.087,
+  "grasp_residual_iter2": 0.0006,
+  "release_tilt_deg_iter2": 5.6,
+  "landing_err_iter3": 0.0139,
+  "mug_path_err_p90_iter3": 0.0164,
   "grasp_residual_iter3": 0.0001,
-  "landing_err_dryrun": 0.0048,
+  "release_tilt_deg_iter3": 0.3,
+  "landing_err_iter4": 0.002,
+  "mug_path_err_p90_iter4": 0.0026,
+  "grasp_residual_iter4": 0.0001,
+  "release_tilt_deg_iter4": 0.0,
+  "dryrun_pass_used": 4,
+  "mug_path_err_p90": 0.0026,
+  "landing_err_dryrun": 0.002,
   "grasp_shift_xyz": [
-   -0.059,
-   -0.094,
-   0.083
+   0.017,
+   -0.078,
+   0.044
   ],
-  "carry_warp_xy": 0.06494841737593933,
-  "carry_warp_z": -0.04974059534072861,
+  "carry_warp_xy": 0.03679698585195569,
+  "carry_warp_z": 0.026896510902569483,
+  "mug_path_human": true,
+  "human_approach_dir_w": [
+   -0.997,
+   -0.072
+  ],
+  "hand_mug_gap_mm": 3.4,
+  "finger_gap_mm": {
+   "thumb": 3.4,
+   "index": Infinity,
+   "middle": 4.4
+  },
+  "approach_dir_err_deg": 43.3,
+  "mug_to_saucer_xy_at_release": 0.0007835384431298915,
+  "mug_height_above_table_at_release_mm": 2.7
+ },
+ {
+  "clip": "IMG_0842",
+  "steps": 477,
+  "sim_seconds": 9.52,
+  "wall_seconds": 44.0,
+  "right_wrist_track_err_mean": 0.002550906501710415,
+  "right_wrist_track_err_p95": 0.011194397835060944,
+  "mug_final": [
+   0.0949999988079071,
+   0.31299999356269836,
+   0.7519999742507935
+  ],
+  "saucer": [
+   0.095,
+   0.313,
+   0.74
+  ],
+  "mug_on_saucer_final_xy": 0.00017501235235077908,
+  "workspace_shift_xy": [
+   -0.038,
+   0.138
+  ],
+  "side_grip_rot_deg": 16.6,
+  "grip": {
+   "closure": {
+    "thumb": 0.0,
+    "index": 0.36,
+    "middle": 0.3
+   },
+   "touched": {
+    "thumb": true,
+    "index": true,
+    "middle": true
+   },
+   "backoff": 0.0,
+   "lift": 0.03
+  },
+  "landing_err_iter1": 0.0726,
+  "mug_path_err_p90_iter1": 0.1255,
+  "grasp_residual_iter1": 0.1255,
+  "release_tilt_deg_iter1": 12.4,
+  "landing_err_iter2": 0.1162,
+  "mug_path_err_p90_iter2": 0.1172,
+  "grasp_residual_iter2": 0.0379,
+  "release_tilt_deg_iter2": 6.1,
+  "landing_err_iter3": 0.0395,
+  "mug_path_err_p90_iter3": 0.0419,
+  "grasp_residual_iter3": 0.0058,
+  "release_tilt_deg_iter3": 1.4,
+  "landing_err_iter4": 0.0054,
+  "mug_path_err_p90_iter4": 0.0104,
+  "grasp_residual_iter4": 0.0001,
+  "release_tilt_deg_iter4": 0.0,
+  "dryrun_pass_used": 4,
+  "mug_path_err_p90": 0.0104,
+  "landing_err_dryrun": 0.0054,
+  "grasp_shift_xyz": [
+   -0.072,
+   -0.07,
+   0.071
+  ],
+  "carry_warp_xy": 0.031396552774076845,
+  "carry_warp_z": 0.023114936902613313,
+  "mug_path_human": true,
+  "human_approach_dir_w": [
+   -0.877,
+   0.481
+  ],
+  "hand_mug_gap_mm": 1.6,
+  "finger_gap_mm": {
+   "thumb": 1.6,
+   "index": Infinity,
+   "middle": Infinity
+  },
+  "approach_dir_err_deg": 60.1,
+  "mug_to_saucer_xy_at_release": 0.00017500776865709303,
+  "mug_height_above_table_at_release_mm": 5.8
+ },
+ {
+  "clip": "IMG_0843",
+  "steps": 449,
+  "sim_seconds": 8.96,
+  "wall_seconds": 41.7,
+  "right_wrist_track_err_mean": 0.004453238099813461,
+  "right_wrist_track_err_p95": 0.014763901103287933,
+  "mug_final": [
+   0.07100000232458115,
+   0.3179999887943268,
+   0.7519999742507935
+  ],
+  "saucer": [
+   0.072,
+   0.318,
+   0.74
+  ],
+  "mug_on_saucer_final_xy": 0.00149785476305349,
+  "workspace_shift_xy": [
+   -0.036,
+   0.12
+  ],
+  "side_grip_rot_deg": 20.6,
+  "grip": {
+   "closure": {
+    "thumb": 0.03,
+    "index": 0.35,
+    "middle": 0.34
+   },
+   "touched": {
+    "thumb": true,
+    "index": true,
+    "middle": true
+   },
+   "backoff": 0.0,
+   "lift": 0.021
+  },
+  "landing_err_iter1": 0.0839,
+  "mug_path_err_p90_iter1": 0.1281,
+  "grasp_residual_iter1": 0.1102,
+  "release_tilt_deg_iter1": 10.1,
+  "landing_err_iter2": 0.1174,
+  "mug_path_err_p90_iter2": 0.1267,
+  "grasp_residual_iter2": 0.0118,
+  "release_tilt_deg_iter2": 6.1,
+  "landing_err_iter3": 0.0242,
+  "mug_path_err_p90_iter3": 0.0288,
+  "grasp_residual_iter3": 0.0015,
+  "release_tilt_deg_iter3": 0.5,
+  "landing_err_iter4": 0.0022,
+  "mug_path_err_p90_iter4": 0.0053,
+  "grasp_residual_iter4": 0.0,
+  "release_tilt_deg_iter4": 0.0,
+  "dryrun_pass_used": 4,
+  "mug_path_err_p90": 0.0053,
+  "landing_err_dryrun": 0.0022,
+  "grasp_shift_xyz": [
+   -0.072,
+   -0.067,
+   0.061
+  ],
+  "carry_warp_xy": 0.034381776951790156,
+  "carry_warp_z": 0.019941002286259172,
+  "mug_path_human": true,
+  "human_approach_dir_w": [
+   -0.867,
+   0.498
+  ],
+  "hand_mug_gap_mm": 2.3,
+  "finger_gap_mm": {
+   "thumb": 2.3,
+   "index": Infinity,
+   "middle": 6.1
+  },
+  "approach_dir_err_deg": 56.6,
+  "mug_to_saucer_xy_at_release": 0.0014980596410530955,
+  "mug_height_above_table_at_release_mm": 2.6
+ },
+ {
+  "clip": "IMG_0844",
+  "steps": 491,
+  "sim_seconds": 9.8,
+  "wall_seconds": 45.1,
+  "right_wrist_track_err_mean": 0.0018286127597093582,
+  "right_wrist_track_err_p95": 0.0069292499683797385,
+  "mug_final": [
+   0.06700000166893005,
+   0.20800000429153442,
+   0.7519999742507935
+  ],
+  "saucer": [
+   0.068,
+   0.212,
+   0.74
+  ],
+  "mug_on_saucer_final_xy": 0.003963888226584907,
+  "workspace_shift_xy": [
+   -0.137,
+   0.117
+  ],
+  "side_grip_rot_deg": 35.2,
+  "grip": {
+   "closure": {
+    "thumb": 0.21,
+    "index": 0.29,
+    "middle": 0.37
+   },
+   "touched": {
+    "thumb": true,
+    "index": true,
+    "middle": true
+   },
+   "backoff": 0.0,
+   "lift": 0.0
+  },
+  "landing_err_iter1": 0.0678,
+  "mug_path_err_p90_iter1": 0.1083,
+  "grasp_residual_iter1": 0.0919,
+  "release_tilt_deg_iter1": 3.0,
+  "landing_err_iter2": 0.086,
+  "mug_path_err_p90_iter2": 0.0892,
+  "grasp_residual_iter2": 0.0147,
+  "release_tilt_deg_iter2": 7.7,
+  "landing_err_iter3": 0.0405,
+  "mug_path_err_p90_iter3": 0.0428,
+  "grasp_residual_iter3": 0.0002,
+  "release_tilt_deg_iter3": 2.8,
+  "landing_err_iter4": 0.0051,
+  "mug_path_err_p90_iter4": 0.0045,
+  "grasp_residual_iter4": 0.0,
+  "release_tilt_deg_iter4": 0.1,
+  "dryrun_pass_used": 4,
+  "mug_path_err_p90": 0.0045,
+  "landing_err_dryrun": 0.0051,
+  "grasp_shift_xyz": [
+   -0.064,
+   -0.027,
+   0.069
+  ],
+  "carry_warp_xy": 0.029839411474576277,
+  "carry_warp_z": 0.024331599314857465,
+  "mug_path_human": true,
+  "human_approach_dir_w": [
+   -0.614,
+   0.79
+  ],
+  "hand_mug_gap_mm": 3.9,
+  "finger_gap_mm": {
+   "thumb": 3.9,
+   "index": 3.2,
+   "middle": 4.7
+  },
+  "approach_dir_err_deg": 51.2,
+  "mug_to_saucer_xy_at_release": 0.003963888226584907,
+  "mug_height_above_table_at_release_mm": -2.1
+ },
+ {
+  "clip": "IMG_0846",
+  "steps": 769,
+  "sim_seconds": 15.36,
+  "wall_seconds": 72.1,
+  "right_wrist_track_err_mean": 0.0020105880685150623,
+  "right_wrist_track_err_p95": 0.006186643475666649,
+  "mug_final": [
+   0.12999999523162842,
+   0.2329999953508377,
+   0.7519999742507935
+  ],
+  "saucer": [
+   0.129,
+   0.236,
+   0.74
+  ],
+  "mug_on_saucer_final_xy": 0.0028919542693340828,
+  "workspace_shift_xy": [
+   -0.031,
+   0.025
+  ],
+  "side_grip_rot_deg": 36.6,
+  "grip": {
+   "closure": {
+    "thumb": 0.16,
+    "index": 0.33,
+    "middle": 0.36
+   },
+   "touched": {
+    "thumb": true,
+    "index": true,
+    "middle": true
+   },
+   "backoff": 0.0,
+   "lift": 0.0
+  },
+  "landing_err_iter1": 0.0372,
+  "mug_path_err_p90_iter1": 0.1215,
+  "grasp_residual_iter1": 0.1145,
+  "release_tilt_deg_iter1": 18.7,
+  "landing_err_iter2": 0.1041,
+  "mug_path_err_p90_iter2": 0.1046,
+  "grasp_residual_iter2": 0.0031,
+  "release_tilt_deg_iter2": 4.2,
+  "landing_err_iter3": 0.0184,
+  "mug_path_err_p90_iter3": 0.0314,
+  "grasp_residual_iter3": 0.0,
+  "release_tilt_deg_iter3": 1.9,
+  "landing_err_iter4": 0.0042,
+  "mug_path_err_p90_iter4": 0.004,
+  "grasp_residual_iter4": 0.0,
+  "release_tilt_deg_iter4": 0.0,
+  "dryrun_pass_used": 4,
+  "mug_path_err_p90": 0.004,
+  "landing_err_dryrun": 0.0042,
+  "grasp_shift_xyz": [
+   -0.039,
+   -0.099,
+   0.045
+  ],
+  "carry_warp_xy": 0.05432180001048855,
+  "carry_warp_z": 0.054335831966153374,
+  "mug_path_human": true,
   "human_approach_dir_w": [
    -0.949,
    -0.314
   ],
-  "hand_mug_gap_mm": 0.0,
+  "hand_mug_gap_mm": 3.7,
   "finger_gap_mm": {
-   "thumb": 0.0,
-   "index": 2.2,
-   "middle": Infinity
+   "thumb": 3.7,
+   "index": 3.2,
+   "middle": 4.4
   },
-  "approach_dir_err_deg": 90.2,
-  "mug_to_saucer_xy_at_release": 0.002989783517713571,
-  "mug_height_above_table_at_release_mm": 4.4
+  "approach_dir_err_deg": 77.8,
+  "mug_to_saucer_xy_at_release": 0.0028918829452801767,
+  "mug_height_above_table_at_release_mm": -2.2
  }
 ]

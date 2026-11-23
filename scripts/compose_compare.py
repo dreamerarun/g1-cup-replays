@@ -31,7 +31,7 @@ for k in range(int(T * 30)):
     if ev:
         phase = "reach" if t < ev[0] else ("carry" if t < ev[1] else "placed")
     cv2.putText(bar, f"t={t:5.2f}s  {phase}", (8, 20), 0, 0.6, (255, 255, 255), 1)
-    for i, lab in enumerate(["your video", "G1 in Isaac Sim (external)", "G1 point of view"]):
+    for i, lab in enumerate(["your video", "G1 in Isaac Sim (external)", "G1 seen from your camera position"]):
         cv2.putText(bar, lab, (i * W + 200, 20), 0, 0.55, (180, 220, 255), 1)
     out.write(np.vstack([bar, np.hstack([s, ext, pov])]))
 out.release()

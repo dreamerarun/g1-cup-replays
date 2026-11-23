@@ -365,7 +365,7 @@ def main():
     if mug_end is not None:
         events.update(mug_end_xy=np.asarray(mug_end).tolist(), mug_end_err=float(np.linalg.norm(mug_end)))
     cam_h = p_c[:, 2]
-    summary = dict(frames=T, fps=round(float(fps), 2), scale_median=float(np.median(sc)),
+    summary = dict(frames=T, fps=round(float(fps), 2), cam_fx_px=float(np.median(K[:, 0, 0])), cam_width_px=1280, scale_median=float(np.median(sc)),
                    saucer_diam_est=float(diam_est) if np.isfinite(diam_est) else None,
                    cam_height_mean=float(np.mean(cam_h)), cam_xy_mean=p_c[:, :2].mean(0).round(3).tolist(),
                    wall_frac=float(wok.mean()), saucer_frac=float(sok.mean()), anchor_frac=float(anchors.mean()), vo_used=vo_used, **cam_info,

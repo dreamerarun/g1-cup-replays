@@ -18,7 +18,7 @@ Output <clip>_g1.npz:
 import sys, json, argparse
 import numpy as np
 from scipy.signal import savgol_filter
-from scipy.spatial.transform import Rotation as Rot
+from scipy.spatial.transform import Rotation as Rot, Slerp
 
 PELVIS_W = np.array([0.0, 0.0, 0.75])
 R_WT = Rot.from_euler("z", 90, degrees=True).as_matrix()      # table/robot-local -> world
@@ -104,12 +104,23 @@ def main():
             wq = min(len(qs) - (1 - len(qs) % 2), max(5, int(a.hz * a.smooth_rot) | 1))
             qs = savgol_filter(qs, wq, 2, axis=0); qs /= np.linalg.norm(qs, axis=1, keepdims=True)
             Rts = Rot.from_quat(qs).as_matrix()
+        if k == 0 and len(vi) > 5 and all(e in S for e in ("grasp_t", "mug_xy")):
+            # the human's mug path (base centre), rigid in the smoothed wrist frame from the grasp on: the robot's
+            # carried mug is fitted to follow it frame by frame
+            PALM = [0, 5, 9, 13, 17]
+            jg = int(np.argmin(np.abs(tn[vi] - S["grasp_t"]))); ig = vi[jg]
+            pg = Xi[ig, PALM].mean(0)
+            off_hb = Rts[jg].T @ (np.r_[S["mug_xy"], 0.0] - pg)
+            mp = np.full((N, 3), np.nan)
+            for i, Rt in zip(vi, Rts):
+                mp[i] = Xi[i, PALM].mean(0) + Rt @ off_hb
+            out["mug_path_w"] = M(mp)
         for i, Rt in zip(vi, Rts):
             Jt = Xi[i]; dorsal_z.append(Rt[2, 1])
             wrist_w = M(Jt[0]); Jw = wrist_w + (Jt - Jt[0]) @ R_WT.T      # hand shape unscaled
             J[i] = to_openxr26(Jw, R_WT @ Rt)
         # blend weight: ramps over 0.8 s at the edges of each valid run
-        dist = np.full(N, np.inf); last = -np.inf
+        dist = np.full(N, np.inf); last = tn[0]          # the clip start counts as an edge: ease in from rest
         for i in range(N):
             last = tn[i] if not valid[i] else last; dist[i] = tn[i] - last
         last = np.inf
@@ -118,6 +129,17 @@ def main():
         out[f"joints_{name}"] = J; out[f"valid_{name}"] = valid
         out[f"blend_{name}"] = np.where(valid, np.clip(dist / 0.8, 0, 1), 0.0)   # 0.8 s hand-in/hand-out ramps
         out[f"dorsal_up_frac_{name}"] = float(np.mean(np.array(dorsal_z) > 0)) if dorsal_z else 0.0
+
+    # the human's head camera, mapped into the robot world (same similarity as the hands): lets the replay render
+    # the robot from exactly the viewpoint of the source video
+    if "cam_pos" in d.files and "cam_R" in d.files:
+        C_R = d["cam_R"]; okc = np.isfinite(C).all(1) & np.isfinite(C_R).all((1, 2))
+        if okc.sum() >= 2:
+            tq = np.clip(tn, t[okc][0], t[okc][-1])
+            cp = np.stack([np.interp(tq, t[okc], C[okc, j]) for j in range(3)], 1)
+            cr = Slerp(t[okc], Rot.from_matrix(C_R[okc]))(tq)
+            out["cam_pos_w"] = M(cp)
+            out["cam_quat_w"] = Rot.from_matrix(np.einsum("ij,tjk->tik", R_WT, cr.as_matrix())).as_quat()[:, [3, 0, 1, 2]]  # OpenCV axes, wxyz
 
     meta = dict(clip=a.traj.split("/")[-1].replace("_traj.npz", ""), scale=s, human_shoulder_table=S_h.tolist(),
                 saucer_w=M([0, 0, 0]).tolist(), table_top_z=float(M([0, 0, 0])[2]), source=S)
@@ -130,6 +152,7 @@ def main():
     for e in ("grasp_t", "release_t"):
         if e in S:
             meta[e] = S[e]
+    meta["cam_fx_px"] = S.get("cam_fx_px", 785.6); meta["cam_width_px"] = S.get("cam_width_px", 1280)
     meta["dorsal_up_frac"] = {n: out.pop(f"dorsal_up_frac_{n}") for n in ("right", "left")}
     # suggested table: covers everything the hands/objects touch, near edge kept clear of the robot body
     pts = [meta["saucer_w"]] + ([meta["mug_w"]] if "mug_w" in meta else [])
