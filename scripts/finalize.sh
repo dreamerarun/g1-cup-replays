@@ -9,7 +9,7 @@ echo "== copy to laptop"
 scp -q out/g1/*_g1.npz $L:$R/g1_traj/
 scp -q scripts/*.py scripts/*.sh $L:$R/scripts/
 echo "== Isaac Sim replay (all episodes)"
-ssh $L "cd ~/IsaacLab && timeout 9000 ./isaaclab.sh -p $R/scripts/replay_g1.py --headless --record > $R/replays/final.log 2>&1; grep -E '\[replay\] \{|Traceback' $R/replays/final.log | cut -c1-120"
+ssh $L "cd ~/IsaacLab && timeout 14000 ./isaaclab.sh -p $R/scripts/replay_g1.py --headless --record > $R/replays/final.log 2>&1; grep -E '\[replay\] \{|Traceback' $R/replays/final.log | cut -c1-120"
 echo "== comparison videos"
 mkdir -p out/videos out/sim
 scp -q "$L:$R/replays/*_g1_attach.mp4" "$L:$R/replays/summary_attach.json" out/sim/

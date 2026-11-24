@@ -37,6 +37,37 @@ def wrist_frame(J, right):
     return np.stack([x, y, z], 1)
 
 
+def _qslerp(q0, q1, w):
+    if q0 @ q1 < 0:
+        q1 = -q1
+    th = np.arccos(np.clip(q0 @ q1, -1, 1))
+    if th < 1e-6:
+        return q0
+    return (np.sin((1 - w) * th) * q0 + np.sin(w * th) * q1) / np.sin(th)
+
+
+def cup_upright_tilt(Rts, t, g, r, ease=0.5):
+    """The mug stays upright in the human's hand from grasp to release, and the hand holds it rigidly, so the hand's
+    TILT (how its axes sit relative to the table's vertical) is constant over the carry; only its yaw about the
+    vertical can change.  From a top-down head camera the yaw is the in-image rotation (well measured by MediaPipe)
+    and the tilt is the out-of-plane part (poorly measured: it drifts 20-40 deg).  So: R = Rz(yaw_t) * S, with S the
+    swing (tilt) part averaged over the carry, eased in over `ease` s before the grasp and out after release."""
+    q = Rot.from_matrix(Rts).as_quat()                       # xyzw, table frame (z up)
+    tw = np.stack([np.zeros(len(q)), np.zeros(len(q)), q[:, 2], q[:, 3]], 1)
+    tw /= np.maximum(np.linalg.norm(tw, axis=1, keepdims=True), 1e-9)                     # twist about z
+    sw = (Rot.from_quat(tw).inv() * Rot.from_quat(q)).as_quat()                           # swing: q = tw * sw
+    c = (t >= g) & (t <= r)
+    if c.sum() < 3:
+        return Rts
+    sc = sw[c] * np.sign(sw[c] @ sw[c][len(sw[c]) // 2])[:, None]
+    S = sc.mean(0); S /= np.linalg.norm(S)                                                # mean tilt over the carry
+    qc = (Rot.from_quat(tw) * Rot.from_quat(S)).as_quat()
+    ss = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))
+    w = np.where(t <= r, ss((t - (g - ease)) / ease), 1 - ss((t - r) / ease))
+    out = np.array([_qslerp(q[i], qc[i], w[i]) for i in range(len(q))])
+    return Rot.from_quat(out / np.linalg.norm(out, axis=1, keepdims=True)).as_matrix()
+
+
 def to_openxr26(J, Rw):
     """21 MediaPipe joints (world) + wrist rotation -> 26 OpenXR joints [pos, quat wxyz]."""
     q = Rot.from_matrix(Rw).as_quat()[[3, 0, 1, 2]]
@@ -57,6 +88,8 @@ def main():
     ap.add_argument("--correct", choices=["none", "world"], default="none",
                     help="human-side landing correction: none (default; the replay fits the landing on the robot's own grip) "
                          "or world (v2: shift the carry by -(palm_at_release + mug_offset))")
+    ap.add_argument("--carry-tilt", choices=["cup", "perceived"], default="cup",
+                    help="cup: hand tilt held constant while it carries the upright mug (yaw still tracked)")
     ap.add_argument("--smooth-rot", type=float, default=0.6, help="wrist-rotation smoothing window (s)")
     a = ap.parse_args()
 
@@ -104,6 +137,8 @@ def main():
             wq = min(len(qs) - (1 - len(qs) % 2), max(5, int(a.hz * a.smooth_rot) | 1))
             qs = savgol_filter(qs, wq, 2, axis=0); qs /= np.linalg.norm(qs, axis=1, keepdims=True)
             Rts = Rot.from_quat(qs).as_matrix()
+        if k == 0 and len(vi) > 5 and a.carry_tilt == "cup" and all(e in S for e in ("grasp_t", "release_t")):
+            Rts = cup_upright_tilt(Rts, tn[vi], S["grasp_t"], S["release_t"])
         if k == 0 and len(vi) > 5 and all(e in S for e in ("grasp_t", "mug_xy")):
             # the human's mug path (base centre), rigid in the smoothed wrist frame from the grasp on: the robot's
             # carried mug is fitted to follow it frame by frame

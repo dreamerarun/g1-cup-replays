@@ -1,0 +1,3 @@
+FROM vda-vision:cam
+# Video Depth Anything (metric, Large) runs from models/vda_repo; it only needs easydict on top of the VGGT image
+RUN pip install --no-cache-dir easydict

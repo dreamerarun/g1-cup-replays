@@ -2,34 +2,34 @@
 
 Fourteen recordings of a person picking up a mug and placing it on a red saucer, converted into Unitree G1 humanoid motion in **Isaac Sim 5.1 / Isaac Lab 2.3**, with NVIDIA SimReady assets.
 
-**Offline viewer:** download [g1-cup-replays.html](g1-cup-replays.html) (all videos embedded, 15 MB) and open it in any browser. You can send it to anyone.
+**Offline viewer:** download [g1-cup-replays.html](g1-cup-replays.html) (all videos embedded, 14 MB) and open it in any browser. You can send it to anyone.
 
 Each video shows three synced views: **the source recording · the G1 in Isaac Sim (outside view) · the G1 filmed from your tracked head-camera position**, so the first and third panels line up.
 
-| Mug on the saucer (< 3 cm) | Median wrist tracking error | Median mug offset from saucer centre | Median cup path vs yours (p90) |
+| Mug on the saucer (< 3 cm) | Median mug offset from saucer centre | Median cup path vs yours (p90) | Closest hand–cup, all episodes |
 |---|---|---|---|
-| **14 / 14** | **1.8 mm** | **0.3 cm** | **0.7 cm** |
+| **14 / 14** | **0.1 cm** | **0.3 cm** | **-1.4 mm** |
 
 ## Results
 
-| Episode | Length s | Grasp s | Set-down s | Wrist err mm (mean / p95) | Mug → saucer cm | Cup path vs yours cm (p90) | Result |
-|---|---:|---:|---:|---:|---:|---:|---|
-| [IMG_0832](videos/IMG_0832_compare.mp4) | 10.1 | 4.94 | 8.34 | 1.7 / 2.5 | 0.0 | 0.3 | ✅ placed |
-| [IMG_0833](videos/IMG_0833_compare.mp4) | 8.0 | 3.17 | 6.42 | 1.4 / 1.7 | 0.1 | 0.7 | ✅ placed |
-| [IMG_0834](videos/IMG_0834_compare.mp4) | 10.9 | 5.28 | 9.52 | 20.8 / 38.7 | 1.3 | 3.6 | ⚠️ placed, joint-limited |
-| [IMG_0835](videos/IMG_0835_compare.mp4) | 7.2 | 2.90 | 6.30 | 1.7 / 5.2 | 0.5 | 1.3 | ✅ placed |
-| [IMG_0836](videos/IMG_0836_compare.mp4) | 7.1 | 2.63 | 4.87 | 1.5 / 3.2 | 0.5 | 1.6 | ✅ placed |
-| [IMG_0837](videos/IMG_0837_compare.mp4) | 6.2 | 2.23 | 4.77 | 1.3 / 2.2 | 0.6 | 1.9 | ✅ placed |
-| [IMG_0838](videos/IMG_0838_compare.mp4) | 12.5 | 3.28 | 6.74 | 2.1 / 7.2 | 0.0 | 0.2 | ✅ placed |
-| [IMG_0839](videos/IMG_0839_compare.mp4) | 8.7 | 3.43 | 6.87 | 1.5 / 2.0 | 0.6 | 1.1 | ✅ placed |
-| [IMG_0840](videos/IMG_0840_compare.mp4) | 10.6 | 3.37 | 7.30 | 1.6 / 4.2 | 0.1 | 0.3 | ✅ placed |
-| [IMG_0841](videos/IMG_0841_compare.mp4) | 11.5 | 3.74 | 7.06 | 3.2 / 17.7 | 0.1 | 0.3 | ✅ placed |
-| [IMG_0842](videos/IMG_0842_compare.mp4) | 9.5 | 3.26 | 6.13 | 2.6 / 11.2 | 0.0 | 1.0 | ✅ placed |
-| [IMG_0843](videos/IMG_0843_compare.mp4) | 9.0 | 2.73 | 5.30 | 4.5 / 14.8 | 0.1 | 0.5 | ✅ placed |
-| [IMG_0844](videos/IMG_0844_compare.mp4) | 9.8 | 4.30 | 7.10 | 1.8 / 6.9 | 0.4 | 0.4 | ✅ placed |
-| [IMG_0846](videos/IMG_0846_compare.mp4) | 15.4 | 5.59 | 9.03 | 2.0 / 6.2 | 0.3 | 0.4 | ✅ placed |
+| Episode | Length s | Grasp s | Set-down s | Wrist err mm (mean / p95) | Mug → saucer cm | Cup path vs yours cm (p90) | Closest hand–cup mm (reach / carry) | Fingers at grasp mm (max) | Result |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| [IMG_0832](videos/IMG_0832_compare.mp4) | 10.1 | 4.94 | 8.34 | 2.0 / 3.1 | 0.0 | 0.2 | 2.2 / 1.2 | 3.8 | ✅ placed |
+| [IMG_0833](videos/IMG_0833_compare.mp4) | 8.0 | 3.17 | 6.42 | 1.5 / 2.4 | 0.1 | 0.2 | 0.6 / -0.6 | 3.3 | ✅ placed |
+| [IMG_0834](videos/IMG_0834_compare.mp4) | 10.9 | 5.28 | 9.52 | 18.2 / 27.0 | 2.6 | 6.8 | 1.5 / 0.2 | 3.0 | ⚠️ placed, joint-limited |
+| [IMG_0835](videos/IMG_0835_compare.mp4) | 7.2 | 2.90 | 6.30 | 1.4 / 2.2 | 0.6 | 1.4 | 0.9 / 0.6 | 3.6 | ✅ placed |
+| [IMG_0836](videos/IMG_0836_compare.mp4) | 7.1 | 2.63 | 4.87 | 2.1 / 7.1 | 0.0 | 0.2 | 0.9 / 0.2 | 3.7 | ✅ placed |
+| [IMG_0837](videos/IMG_0837_compare.mp4) | 6.2 | 2.23 | 4.77 | 1.3 / 2.2 | 0.1 | 0.5 | 1.5 / 0.2 | 3.5 | ✅ placed |
+| [IMG_0838](videos/IMG_0838_compare.mp4) | 12.5 | 3.28 | 6.74 | 1.5 / 2.9 | 0.0 | 0.2 | 3.1 / 1.1 | 3.6 | ✅ placed |
+| [IMG_0839](videos/IMG_0839_compare.mp4) | 8.7 | 3.43 | 6.87 | 1.6 / 2.0 | 0.1 | 0.3 | 3.0 / 1.6 | 3.3 | ✅ placed |
+| [IMG_0840](videos/IMG_0840_compare.mp4) | 10.6 | 3.37 | 7.30 | 5.3 / 42.6 | 0.1 | 0.4 | 1.1 / -0.2 | 3.2 | ✅ placed |
+| [IMG_0841](videos/IMG_0841_compare.mp4) | 11.5 | 3.74 | 7.06 | 1.5 / 2.2 | 0.0 | 0.3 | 2.7 / 0.8 | 3.6 | ✅ placed |
+| [IMG_0842](videos/IMG_0842_compare.mp4) | 9.5 | 3.26 | 6.13 | 1.4 / 2.2 | 0.0 | 0.2 | -0.8 / -1.4 | 3.8 | ✅ placed |
+| [IMG_0843](videos/IMG_0843_compare.mp4) | 9.0 | 2.73 | 5.30 | 2.6 / 10.7 | 0.0 | 0.2 | -1.2 / -1.1 | 3.9 | ✅ placed |
+| [IMG_0844](videos/IMG_0844_compare.mp4) | 9.8 | 4.30 | 7.10 | 2.3 / 4.5 | 0.0 | 0.2 | -0.3 / 0.7 | 3.1 | ✅ placed |
+| [IMG_0846](videos/IMG_0846_compare.mp4) | 15.4 | 5.59 | 9.03 | 1.6 / 2.9 | 0.5 | 1.0 | 2.6 / 1.1 | 3.2 | ✅ placed |
 
-*Cup path vs yours* is the 90th-percentile distance, during the carry, between the robot's cup and your cup (rebuilt from your hand, scaled to the robot's workspace).
+*Cup path vs yours* is the 90th-percentile distance, during the carry, between the robot's cup and your cup. *Closest hand–cup* is the smallest distance from any part of the robot hand's visible mesh to the cup's surface (closed over its opening); negative values are the surface brushed by about 1 mm.
 
 ## Episodes
 
@@ -37,85 +37,85 @@ Each video shows three synced views: **the source recording · the G1 in Isaac S
 
 ![IMG_0832](previews/IMG_0832.gif)
 
-[Full-quality MP4](videos/IMG_0832_compare.mp4) · grasp 4.94 s · set down 8.34 s · mug 0.0 cm from saucer centre · cup path within 0.3 cm of yours (p90)
+[Full-quality MP4](videos/IMG_0832_compare.mp4) · grasp 4.94 s · set down 8.34 s · mug 0.0 cm from saucer centre · cup path within 0.2 cm of yours (p90) · closest hand–cup 2.2 mm reaching / 1.2 mm carrying
 
 ### IMG_0833 · ✅ placed
 
 ![IMG_0833](previews/IMG_0833.gif)
 
-[Full-quality MP4](videos/IMG_0833_compare.mp4) · grasp 3.17 s · set down 6.42 s · mug 0.1 cm from saucer centre · cup path within 0.7 cm of yours (p90)
+[Full-quality MP4](videos/IMG_0833_compare.mp4) · grasp 3.17 s · set down 6.42 s · mug 0.1 cm from saucer centre · cup path within 0.2 cm of yours (p90) · closest hand–cup 0.6 mm reaching / -0.6 mm carrying
 
 ### IMG_0834 · ⚠️ placed, joint-limited
 
 ![IMG_0834](previews/IMG_0834.gif)
 
-[Full-quality MP4](videos/IMG_0834_compare.mp4) · grasp 5.28 s · set down 9.52 s · mug 1.3 cm from saucer centre · cup path within 3.6 cm of yours (p90)
+[Full-quality MP4](videos/IMG_0834_compare.mp4) · grasp 5.28 s · set down 9.52 s · mug 2.6 cm from saucer centre · cup path within 6.8 cm of yours (p90) · closest hand–cup 1.5 mm reaching / 0.2 mm carrying
 
 ### IMG_0835 · ✅ placed
 
 ![IMG_0835](previews/IMG_0835.gif)
 
-[Full-quality MP4](videos/IMG_0835_compare.mp4) · grasp 2.90 s · set down 6.30 s · mug 0.5 cm from saucer centre · cup path within 1.3 cm of yours (p90)
+[Full-quality MP4](videos/IMG_0835_compare.mp4) · grasp 2.90 s · set down 6.30 s · mug 0.6 cm from saucer centre · cup path within 1.4 cm of yours (p90) · closest hand–cup 0.9 mm reaching / 0.6 mm carrying
 
 ### IMG_0836 · ✅ placed
 
 ![IMG_0836](previews/IMG_0836.gif)
 
-[Full-quality MP4](videos/IMG_0836_compare.mp4) · grasp 2.63 s · set down 4.87 s · mug 0.5 cm from saucer centre · cup path within 1.6 cm of yours (p90)
+[Full-quality MP4](videos/IMG_0836_compare.mp4) · grasp 2.63 s · set down 4.87 s · mug 0.0 cm from saucer centre · cup path within 0.2 cm of yours (p90) · closest hand–cup 0.9 mm reaching / 0.2 mm carrying
 
 ### IMG_0837 · ✅ placed
 
 ![IMG_0837](previews/IMG_0837.gif)
 
-[Full-quality MP4](videos/IMG_0837_compare.mp4) · grasp 2.23 s · set down 4.77 s · mug 0.6 cm from saucer centre · cup path within 1.9 cm of yours (p90)
+[Full-quality MP4](videos/IMG_0837_compare.mp4) · grasp 2.23 s · set down 4.77 s · mug 0.1 cm from saucer centre · cup path within 0.5 cm of yours (p90) · closest hand–cup 1.5 mm reaching / 0.2 mm carrying
 
 ### IMG_0838 · ✅ placed
 
 ![IMG_0838](previews/IMG_0838.gif)
 
-[Full-quality MP4](videos/IMG_0838_compare.mp4) · grasp 3.28 s · set down 6.74 s · mug 0.0 cm from saucer centre · cup path within 0.2 cm of yours (p90)
+[Full-quality MP4](videos/IMG_0838_compare.mp4) · grasp 3.28 s · set down 6.74 s · mug 0.0 cm from saucer centre · cup path within 0.2 cm of yours (p90) · closest hand–cup 3.1 mm reaching / 1.1 mm carrying
 
 ### IMG_0839 · ✅ placed
 
 ![IMG_0839](previews/IMG_0839.gif)
 
-[Full-quality MP4](videos/IMG_0839_compare.mp4) · grasp 3.43 s · set down 6.87 s · mug 0.6 cm from saucer centre · cup path within 1.1 cm of yours (p90)
+[Full-quality MP4](videos/IMG_0839_compare.mp4) · grasp 3.43 s · set down 6.87 s · mug 0.1 cm from saucer centre · cup path within 0.3 cm of yours (p90) · closest hand–cup 3.0 mm reaching / 1.6 mm carrying
 
 ### IMG_0840 · ✅ placed
 
 ![IMG_0840](previews/IMG_0840.gif)
 
-[Full-quality MP4](videos/IMG_0840_compare.mp4) · grasp 3.37 s · set down 7.30 s · mug 0.1 cm from saucer centre · cup path within 0.3 cm of yours (p90)
+[Full-quality MP4](videos/IMG_0840_compare.mp4) · grasp 3.37 s · set down 7.30 s · mug 0.1 cm from saucer centre · cup path within 0.4 cm of yours (p90) · closest hand–cup 1.1 mm reaching / -0.2 mm carrying
 
 ### IMG_0841 · ✅ placed
 
 ![IMG_0841](previews/IMG_0841.gif)
 
-[Full-quality MP4](videos/IMG_0841_compare.mp4) · grasp 3.74 s · set down 7.06 s · mug 0.1 cm from saucer centre · cup path within 0.3 cm of yours (p90)
+[Full-quality MP4](videos/IMG_0841_compare.mp4) · grasp 3.74 s · set down 7.06 s · mug 0.0 cm from saucer centre · cup path within 0.3 cm of yours (p90) · closest hand–cup 2.7 mm reaching / 0.8 mm carrying
 
 ### IMG_0842 · ✅ placed
 
 ![IMG_0842](previews/IMG_0842.gif)
 
-[Full-quality MP4](videos/IMG_0842_compare.mp4) · grasp 3.26 s · set down 6.13 s · mug 0.0 cm from saucer centre · cup path within 1.0 cm of yours (p90)
+[Full-quality MP4](videos/IMG_0842_compare.mp4) · grasp 3.26 s · set down 6.13 s · mug 0.0 cm from saucer centre · cup path within 0.2 cm of yours (p90) · closest hand–cup -0.8 mm reaching / -1.4 mm carrying
 
 ### IMG_0843 · ✅ placed
 
 ![IMG_0843](previews/IMG_0843.gif)
 
-[Full-quality MP4](videos/IMG_0843_compare.mp4) · grasp 2.73 s · set down 5.30 s · mug 0.1 cm from saucer centre · cup path within 0.5 cm of yours (p90)
+[Full-quality MP4](videos/IMG_0843_compare.mp4) · grasp 2.73 s · set down 5.30 s · mug 0.0 cm from saucer centre · cup path within 0.2 cm of yours (p90) · closest hand–cup -1.2 mm reaching / -1.1 mm carrying
 
 ### IMG_0844 · ✅ placed
 
 ![IMG_0844](previews/IMG_0844.gif)
 
-[Full-quality MP4](videos/IMG_0844_compare.mp4) · grasp 4.30 s · set down 7.10 s · mug 0.4 cm from saucer centre · cup path within 0.4 cm of yours (p90)
+[Full-quality MP4](videos/IMG_0844_compare.mp4) · grasp 4.30 s · set down 7.10 s · mug 0.0 cm from saucer centre · cup path within 0.2 cm of yours (p90) · closest hand–cup -0.3 mm reaching / 0.7 mm carrying
 
 ### IMG_0846 · ✅ placed
 
 ![IMG_0846](previews/IMG_0846.gif)
 
-[Full-quality MP4](videos/IMG_0846_compare.mp4) · grasp 5.59 s · set down 9.03 s · mug 0.3 cm from saucer centre · cup path within 0.4 cm of yours (p90)
+[Full-quality MP4](videos/IMG_0846_compare.mp4) · grasp 5.59 s · set down 9.03 s · mug 0.5 cm from saucer centre · cup path within 1.0 cm of yours (p90) · closest hand–cup 2.6 mm reaching / 1.1 mm carrying
 
 ## How it works
 
@@ -130,9 +130,11 @@ Each video shows three synced views: **the source recording · the G1 in Isaac S
 
 **Simulation** (on the laptop, `scripts/replay_g1.py`)
 6. Isaac Lab's fixed-base G1 upper-body env: Pink IK for both arms and waist, dex-retargeting for the Dex3 three-finger hands (`G1TriHandUpperBodyRetargeter`).
-7. **Side grip:** the robot hand keeps your wrist angle, tipped so the palm is at most 35° below horizontal, and closes around the cup's side where it stood in the video: palm against the cup, thumb on one side, index and middle fingers on the other, each stopped 4 mm short of the surface (bisection on the Dex3 collision meshes). The cup counts as solid up to 1.2 cm above its rim, so no finger can dip into it. The cup is real size (8.5 cm), not scaled with the arm, because the Dex3 hand is about human-sized.
-   **Cup follows your cup:** your cup's path is rebuilt from your hand (the cup is rigid in your grip) and bent smoothly to start at the cup and end on the saucer. A fixed-point dry run corrects the robot hand frame by frame so its cup follows that path, and rotates the hand so the rigidly held cup is upright at set-down. The best measured pass is replayed.
-   **Your viewpoint:** the tracked head-camera pose is mapped into the robot world with the same transform as the hands, and the third panel is rendered from it.
+7. **Hand orientation:** the robot wrist follows your hand's turning (yaw about the vertical) frame by frame. While the cup is carried, the hand's tilt is held at its average over the carry (swing–twist decomposition, `make_robot_traj.py --carry-tilt cup`): your cup stays upright in a rigid grip, so your hand's tilt is constant, and from a top-down head camera the tilt is the poorly measured part (it drifted 11–39°).
+   **Grasp:** the hand position (never its orientation) is searched so that, on the render meshes, the palm is 3 mm and each Dex3 finger 2.5 mm from the cup (cup closed over its opening, measured profile + handle), the open hand clears the cup and the whole hand stays ≥ 6 mm above the table. The hand opens as it leaves rest, slides straight in along the measured clearest direction, holds still 0.7 s, and the fingers close. The grip is locked once reached.
+   **Never inside the cup:** the dry run measures hand–cup clearance over the whole approach and pushes the path outward along the cup surface where needed; after attach, any finger closer than 1.5 mm is reopened to 2.5 mm.
+   **Cup follows your cup:** the robot hand is corrected frame by frame so its cup follows your cup's path and lands on the saucer when yours does; the best measured dry-run pass is replayed.
+   **Your viewpoint:** the third panel is rendered from your tracked head-camera pose, mapped into the robot world.
 8. Scene: SimReady `oaktablesmall` table and `plate_small` (recoloured red) as the saucer, Isaac `SM_Mug_B1` mug. Wrapper USDs with colliders and mass are in `assets/`, built by `scripts/build_assets.py`.
 
 ## Version 2 tuning
@@ -155,11 +157,16 @@ Each video shows three synced views: **the source recording · the G1 in Isaac S
 - **Arm:** each clip eases in from the rest pose (v3.1 snapped the arm at the first frame); a dry-run pass that diverges at joint limits is no longer used.
 - **Third panel:** rendered from your head camera's position instead of the G1's head.
 
+## Version 7: your hand orientation, no hand inside the cup
+
+- **Orientation:** v4–v6 copied the measured hand tilt, which drifts 11–39° from a top-down camera; the robot carried the cup tipped up to 60° and rolled its wrist at set-down. Now the tilt is held while carrying (the cup is upright in your video), and the turning follows your hand. The side-grip tilt of v4 is gone.
+- **Contact:** the hand used to cut through the cup during the last second of the reach (up to 35 mm) and some fingers closed on air (20–40 mm gaps). Now every episode stays ≤ 1.4 mm from the cup surface at worst, and fingers end 0.6–3.9 mm from it.
+- **Depth models tested:** Metric Video Depth Anything Large, offline (`scripts/extract_vda.py`) and streaming/online (`VDA_STREAM=1`, `scripts/run_ovda.sh`), and MediaPipe PnP hand pose (`docker/Dockerfile.vda`). Cup-in-hand vs saucer at release, median over 14 clips: MoGe-2 3.2 cm, VDA offline 5.0 cm, VDA streaming 7.0 cm, with PnP 7.2–7.9 cm; none tracked the hand tilt better. MoGe-2 + VGGT + MediaPipe is kept.
+
 ## Limitations
 
 - **The mug is scripted while it's in the hand** (attach mode). With pure physics (`--grasp physics`) the open-loop Dex3 fingers knock the mug over. A learned grasp policy is the next step, and these replays can be its demonstrations.
-- In IMG_0834 the cup is held from the far side; copying that twist pushes the G1's right wrist past its joint limits, so its cup trails yours by up to ~10 cm mid-carry (3.6 cm p90). It still lands on the saucer.
-- The robot palm is held at most 35° below horizontal; your palm is often tipped further down.
+- In IMG_0834 you pick the cup up from its far side with your wrist turned; the G1's right arm cannot make that turn, its elbow swings up and its cup trails yours (6.8 cm p90, set down 2.6 cm off centre).
 - The cup is real size while the scene is scaled 0.66×, so in the third panel it looks a bit larger than in your video.
 - Legs and pelvis are fixed, since the clips show only hands.
 - The source clips are first-person and hands-only (a neck-mounted phone). Two non-task clips (IMG_1490/1491) were excluded.
