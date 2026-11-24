@@ -452,7 +452,7 @@ def run_episode(path):
     g_t, r_t = meta.get("grasp_t"), meta.get("release_t")
     sim = {"workspace_shift_xy": [round(float(dxy[0]), 3), round(float(dxy[1]), 3)]}
     ss = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))
-    grip = {"q": None}
+    grip = {"q": None, "pre": 1.0}       # pre: how far the fingers open on the way in (1 = fully open)
     rh = [(k, n) for k, n in enumerate(hand_names) if n.startswith("right_hand")]
     wgrip = np.zeros(N)
     if g_t is not None and r_t is not None:          # fingers: retargeted -> wrap, done 0.25 s before the grasp, back after release
@@ -477,6 +477,7 @@ def run_episode(path):
             for k, n in rh:
                 if n in grip["q"]:
                     qo = OPEN.get(n, grip["q"][n])          # thumb_0 keeps its grip value (frozen)
+                    qo = grip["q"][n] + grip["pre"] * (qo - grip["q"][n])   # pre-shape: open only as wide as the mug allows
                     wr = float(W["right"][i]) if T[i] < g_t else 1.0; wr = wr ** 2 if "thumb" in n else wr   # thumb opens last
                     wo = wopen[i] * wr; wg = wgrip[i] * wr   # follow the arm ease-in
                     a[14 + k] = (1 - wo) * a[14 + k] + wo * qo                                     # from rest
@@ -527,10 +528,11 @@ def run_episode(path):
         app_dir = [None]                                  # approach direction (unit, world), measured at the grip pose
 
         def best_approach_dir(res):
-            """With the hand open at the grip pose, the direction it can back off 1-8 cm keeping the most clearance
-            from the mug over the whole 7 cm approach line (straight off the palm, up, out from the mug, and blends)."""
+            """Widest finger pre-shape (fraction of the way from the grip to fully OPEN) and the direction the hand can
+            back off 0-8 cm with it, keeping >= 3 mm from the mug along the whole approach line (straight off the
+            palm, out from the mug, tilted up, or straight up).  A sideways grip with the fingers wide open often
+            cannot clear the mug wall, so the hand comes in partly pre-shaped, like a person's."""
             cur = {j: float(robot.data.joint_pos[0, robot.joint_names.index(j)]) for js in FINGER_J.values() for j in js}
-            set_hand_joints(dict(OPEN)); P = np.concatenate(list(hand_pts().values())) + res
             _, Rw = link_T("right_wrist_yaw_link"); back = -Rw[:, 1]
             h = np.r_[pose_w(bid["palm"])[:2] + res[:2] - mugP[:2], 0.0]; h /= max(np.linalg.norm(h), 1e-6)
             z = np.r_[0, 0, 1.0]; C_ = []
@@ -538,9 +540,20 @@ def run_episode(path):
                 for el in (0.0, 0.35, 0.7, 1.05):
                     v = base_v * np.cos(el) + z * np.sin(el); C_.append(v / np.linalg.norm(v))
             C_.append(z)
-            best = max(C_, key=lambda v: min(float(mug_sd(P + d * v, mugP).min()) for d in (0.01, 0.02, 0.03, 0.045, 0.06, 0.07, 0.08)))
+            qg = grip["q"] or {}
+            best_all = None
+            for al in (1.0, 0.8, 0.6, 0.45, 0.3, 0.2, 0.1, 0.0):
+                set_hand_joints({j: qg.get(j, OPEN[j]) + al * (OPEN[j] - qg.get(j, OPEN[j])) for j in OPEN})
+                P = np.concatenate(list(hand_pts().values())) + res
+                clr = lambda v: min(float(mug_sd(P + d * v, mugP).min()) for d in (0.0, 0.01, 0.02, 0.03, 0.045, 0.06, 0.07, 0.08))
+                sc = [(clr(v), k) for k, v in enumerate(C_)]; c, k = max(sc)
+                if best_all is None or c > best_all[0] + 1e-4:
+                    best_all = (c, k, al)
+                if c >= 0.003:
+                    best_all = (c, k, al); break
             set_hand_joints(cur)
-            return best                       # reach window checked before the grasp
+            grip["pre"] = best_all[2]; sim["pre_shape_open"] = best_all[2]; sim["approach_clear_mm"] = round(1000 * best_all[0], 1)
+            return C_[best_all[1]]                       # reach window checked before the grasp
         mugP = np.r_[mug0[0], mug0[1], args.table_z + MUG_Z0 + 0.001, q_mug]
 
         def approach_line(Jr, D=0.07, t_hold=0.7, t_bl=0.6):
@@ -577,7 +590,8 @@ def run_episode(path):
         ker = np.exp(-0.5 * (np.arange(-15, 16) / 6.0) ** 2); ker /= ker.sum()     # sigma 0.12 s at 50 Hz
         smooth = lambda x: np.stack([np.convolve(np.pad(x[:, j], 15, mode="edge"), ker, "valid") for j in range(3)], 1)
         passes = []
-        for it in range(9):                               # fixed-point iterations
+        for it in range(int(os.environ.get('DRY_ITERS', 9))):   # fixed-point iterations
+            pre0, ad0 = grip["pre"], app_dir[0]           # what this pass approaches with
             J["right"] = J_right0.copy()
             J["right"] = rot_hand(J["right"], twarp, wtilt)        # stand the held mug upright at set-down
             J["right"][..., :3] += wpre[:, None, None] * dgr
@@ -586,9 +600,15 @@ def run_episode(path):
             rest = prepare([5.0, 5.0])                    # real mug parked out of the way
             off_v = None; res = np.zeros(3); palms = {}; reach = {}
             for i in range(min(ir + 1, N)):
-                env.step(action(i, rest)[None])
+                act = action(i, rest); env.step(act[None])
                 if ig - NR <= i < ig:        # hand vs the (parked) mug's real pose: depth and outward direction
                     Pr = np.concatenate(list(hand_pts().values())); dr = mug_sd(Pr, mugP); kk = int(np.argmin(dr))
+                    if os.environ.get("REACH_DEBUG") and i % 3 == 0:
+                        _hp = hand_pts(); _lk = min(_hp, key=lambda b: mug_sd(_hp[b], mugP).min())
+                        _wt = act[7:14].cpu().numpy(); _wc = pose_w(bid["right_wrist_yaw_link"])
+                        _qe = np.degrees(2 * np.arccos(min(1.0, abs(float(np.dot(_wt[3:7], _wc[3:7]))))))
+                        print(f"[reachdbg2] it {it} t {T[i] - g_t:+.2f} worst {1000 * dr[kk]:6.1f} {_lk} wrist_err {1000 * np.linalg.norm(_wt[:3] - _wc[:3]):5.1f}mm {_qe:4.1f}deg "
+                              f"tgt {np.round(_wt[:3], 3)} cur {np.round(_wc[:3], 3)} mug {np.round(mugP[:3], 3)} pre {grip['pre']}", flush=True)
                     if dr[kk] < 0.004:
                         ee = np.eye(3) * 1e-3
                         gr = np.array([(mug_sd((Pr[kk] + e)[None], mugP)[0] - mug_sd((Pr[kk] - e)[None], mugP)[0]) for e in ee])
@@ -627,15 +647,18 @@ def run_episode(path):
             tilt_now = float(np.degrees(np.linalg.norm(tilt_rv)))
             settled = np.linalg.norm(res) < 0.006
             reach_min = min([v[0] for v in reach.values()], default=1.0)
+            if os.environ.get("REACH_DEBUG") and reach:
+                _bad = sorted([(round(1000 * v[0], 1), round(T[i] - g_t, 2)) for i, v in reach.items()])[:6]
+                print(f"[reachdbg] it {it} app_dir {None if app_dir[0] is None else np.round(app_dir[0], 2)} worst {_bad} A_max {1000 * np.linalg.norm(A, axis=1).max():.0f}", flush=True)
             score = e + 0.002 * tilt_now + 0.25 * path_p90 + (0.0 if settled else 1.0) + 2.0 * max(0.0, 0.001 - reach_min)
             passes.append(dict(score=score, e=e, it=it, dgr=dgr.copy(), C=C.copy(), twarp=twarp.copy(),
-                               q=dict(grip["q"]), info=sim.get("grip"), path=path_p90, res=res.copy(), A=A.copy(), reach=reach_min))
+                               q=dict(grip["q"]), pre=pre0, ad=ad0, info=sim.get("grip"), path=path_p90, res=res.copy(), A=A.copy(), reach=reach_min))
             sim[f"landing_err_iter{it}"] = round(e, 4); sim[f"mug_path_err_p90_iter{it}"] = round(path_p90, 4)
             sim[f"grasp_residual_iter{it}"] = round(float(np.linalg.norm(res)), 4)
             sim[f"release_tilt_deg_iter{it}"] = round(tilt_now, 1); sim[f"reach_min_gap_mm_iter{it}"] = round(1000 * reach_min, 1)
             print(f"[replay] {clip} dry-run iter {it}: landing err {e * 100:.1f} cm, mug path err p90 {path_p90 * 100:.1f} cm, "
                   f"tilt {tilt_now:.1f} deg, grasp residual {np.linalg.norm(res) * 1000:.0f} mm", flush=True)
-            if (e < 0.012 and path_p90 < 0.02 and np.linalg.norm(res) < 0.004 and tilt_now < 4 and reach_min > 0.001) or it == 8:
+            if (e < 0.012 and path_p90 < 0.02 and np.linalg.norm(res) < 0.004 and tilt_now < 4 and reach_min > 0.001) or it == int(os.environ.get('DRY_ITERS', 9)) - 1:
                 break
             twarp = twarp + tilt_rv                       # small-angle composition (tilts of a few-20 deg)
             dgr = dgr + res
@@ -654,7 +677,9 @@ def run_episode(path):
                     dA[i] = (0.003 - dmin) * gdir
             dA = smooth(dA) * 4.0             # smoothing spreads (and lowers) the peak; 2.5 restores ~its depth
             dA *= np.where(T < g_t - 0.7, ss((g_t - 0.7 - T) / 0.15), 0.0)[:, None]   # zero once the hand holds at the grip pose
-            A = A + dA
+            if np.linalg.norm(res) < 0.008:   # intrusions measured with an unsettled grip pose are not the approach's fault
+                A = A + dA
+                nA = np.linalg.norm(A, axis=1, keepdims=True); A *= np.minimum(1.0, 0.04 / np.maximum(nA, 1e-9))
             nC = np.linalg.norm(C, axis=1, keepdims=True); C *= np.minimum(1.0, 0.25 / np.maximum(nC, 1e-9))
         # Replay exactly the best MEASURED pass (its grip, grasp shift, correction and tilt warp together).  A late
         # pass can diverge when the IK hits joint limits (IMG_0834: arm flip at pass 6).
@@ -662,7 +687,8 @@ def run_episode(path):
             bp = min(passes, key=lambda d: d["score"])
             dgr, C, twarp, e, A = bp["dgr"], bp["C"], bp["twarp"], bp["e"], bp["A"]
             sim["reach_min_gap_dryrun_mm"] = round(1000 * bp["reach"], 1); sim["approach_push_max_mm"] = round(1000 * float(np.linalg.norm(A, axis=1).max()), 1)
-            grip["q"] = bp["q"]; sim["grip"] = bp["info"]; res = np.zeros(3)
+            grip["q"] = bp["q"]; grip["pre"] = bp["pre"]; app_dir[0] = bp["ad"]; sim["pre_shape_open"] = bp["pre"]
+            sim["grip"] = bp["info"]; res = np.zeros(3)
             J["right"] = rot_hand(J_right0.copy(), twarp, wtilt)
             J["right"][..., :3] += wpre[:, None, None] * dgr
             J["right"][..., :3] += C[:, None, :]

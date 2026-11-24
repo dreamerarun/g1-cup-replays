@@ -46,7 +46,7 @@ def _qslerp(q0, q1, w):
     return (np.sin((1 - w) * th) * q0 + np.sin(w * th) * q1) / np.sin(th)
 
 
-def cup_upright_tilt(Rts, t, g, r, ease=0.5):
+def cup_upright_tilt(Rts, t, g, r, ease=0.5, side=False):
     """The mug stays upright in the human's hand from grasp to release, and the hand holds it rigidly, so the hand's
     TILT (how its axes sit relative to the table's vertical) is constant over the carry; only its yaw about the
     vertical can change.  From a top-down head camera the yaw is the in-image rotation (well measured by MediaPipe)
@@ -61,6 +61,16 @@ def cup_upright_tilt(Rts, t, g, r, ease=0.5):
         return Rts
     sc = sw[c] * np.sign(sw[c] @ sw[c][len(sw[c]) // 2])[:, None]
     S = sc.mean(0); S /= np.linalg.norm(S)                                                # mean tilt over the carry
+    if side:
+        # Side grip (palm vertical against the mug, thumb side up, fingers wrapping horizontally).  From the
+        # top-down head camera the measured palm faces 54-68 deg downward in every clip (it sees the back of the
+        # hand), while the hand actually holds the cup from the side.  Rotate the mean hand minimally so that its
+        # pinky-side axis (OpenXR +X for the right hand) points straight down; the palm's heading toward the mug
+        # and the per-frame yaw are kept.
+        x0 = Rot.from_quat(S).apply([1.0, 0, 0]); down = np.array([0, 0, -1.0])
+        ax = np.cross(x0, down); sn = np.linalg.norm(ax)
+        if sn > 1e-6:
+            S = (Rot.from_rotvec(ax / sn * np.arctan2(sn, x0 @ down)) * Rot.from_quat(S)).as_quat()
     qc = (Rot.from_quat(tw) * Rot.from_quat(S)).as_quat()
     ss = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))
     w = np.where(t <= r, ss((t - (g - ease)) / ease), 1 - ss((t - r) / ease))
@@ -88,8 +98,9 @@ def main():
     ap.add_argument("--correct", choices=["none", "world"], default="none",
                     help="human-side landing correction: none (default; the replay fits the landing on the robot's own grip) "
                          "or world (v2: shift the carry by -(palm_at_release + mug_offset))")
-    ap.add_argument("--carry-tilt", choices=["cup", "perceived"], default="cup",
-                    help="cup: hand tilt held constant while it carries the upright mug (yaw still tracked)")
+    ap.add_argument("--carry-tilt", choices=["side", "cup", "perceived"], default="side",
+                    help="side: side grip (palm vertical, thumb up) while holding the mug, yaw tracked; "
+                         "cup: measured tilt held constant over the carry; perceived: raw measured orientation")
     ap.add_argument("--smooth-rot", type=float, default=0.6, help="wrist-rotation smoothing window (s)")
     a = ap.parse_args()
 
@@ -137,8 +148,8 @@ def main():
             wq = min(len(qs) - (1 - len(qs) % 2), max(5, int(a.hz * a.smooth_rot) | 1))
             qs = savgol_filter(qs, wq, 2, axis=0); qs /= np.linalg.norm(qs, axis=1, keepdims=True)
             Rts = Rot.from_quat(qs).as_matrix()
-        if k == 0 and len(vi) > 5 and a.carry_tilt == "cup" and all(e in S for e in ("grasp_t", "release_t")):
-            Rts = cup_upright_tilt(Rts, tn[vi], S["grasp_t"], S["release_t"])
+        if k == 0 and len(vi) > 5 and a.carry_tilt in ("cup", "side") and all(e in S for e in ("grasp_t", "release_t")):
+            Rts = cup_upright_tilt(Rts, tn[vi], S["grasp_t"], S["release_t"], side=(a.carry_tilt == "side"))
         if k == 0 and len(vi) > 5 and all(e in S for e in ("grasp_t", "mug_xy")):
             # the human's mug path (base centre), rigid in the smoothed wrist frame from the grasp on: the robot's
             # carried mug is fitted to follow it frame by frame

@@ -188,3 +188,40 @@ cd ~/IsaacLab
 ```
 
 `replay_g1.py` reads the asset wrappers from `/mnt/ntfsdata/vda_humanoid/assets`; change `ASSETS` at the top if you move them. It needs `qpsolvers==4.4.0` in Isaac Sim's Python (newer versions break Pink IK with daqp 0.7.2).
+
+## v8 (work in progress, stopped): side grip and VDA comparison
+
+**Why the robot held the cup from above:** the head camera looks down on the back of the hand, so the measured palm pointed 54–68° downward in every clip, and the robot copied that.
+
+**Fix (`make_robot_traj.py --carry-tilt side`, now the default):** while the cup is held, the palm is stood upright (little-finger side down, palm facing the cup) with the smallest rotation that does it. The hand's heading around the cup still follows the video frame by frame. It eases in over 0.5 s before the grasp and out after the set-down.
+
+**Status when stopped**
+
+| Episode | Result |
+|---|---|
+| IMG_0832, IMG_0835 | Tested: hand is sideways on the cup during the carry, fingers 0.8–3 mm from the cup, closest hand–cup during reach and carry within −1.3 mm (light touch), mug placed (videos in `videos_side_test/`) |
+| IMG_0843 | Tested after the finger pre-shape fix: reach −0.1 mm |
+| IMG_0841 | The hand still entered the cup by about 35 mm on the way in. Cause found: on early dry-run passes the grasp pose is not settled yet, and the "push the hand out" correction learned from those contacts and pushed the hand the wrong way. Fix committed in `replay_g1.py` (learn the push only once the grasp residual is under 8 mm, cap 4 cm), **not yet verified**. |
+
+The full 14-episode side-grip replays (MoGe-2 and VDA) were **not run**; `results/`, `videos/` and `data/robot_replays/` are still v7.
+
+**In this commit**
+- `data/robot_targets_side/`: side-grip robot targets, MoGe-2 depth.
+- `data/robot_targets_vda_side/`: side-grip robot targets, VDA (offline, Kabsch) depth. IMG_0846 has no grasp/release detected with VDA.
+- `scripts/replay_g1.py`: finger pre-shape (open only as wide as the cup allows), gated push field, `REACH_DEBUG=1` and `DRY_ITERS` env vars for debugging.
+- `scripts/run_side.sh`: runs both full replays back to back (about 6 h each on an RTX 4050 laptop) and builds the comparison videos.
+- `scripts/episodes_json.py`, `scripts/page_v8.py`, `scripts/page_v8_template.html`: build the page with the MoGe-vs-VDA comparison section at the end.
+
+To resume: `LAPTOP=user@host bash scripts/run_side.sh`.
+
+**Depth comparison so far (perception only)**
+
+Median distance between the cup in hand and the saucer at release, and median drift of the resting cup:
+
+| Depth model | Cup vs saucer at release | Resting-cup drift |
+|---|---|---|
+| MoGe-2 | 3.2 cm | 3.3 cm |
+| VDA offline + Kabsch | 5.0 cm | 5.7 cm |
+| VDA offline + PnP | 7.2 cm | 5.7 cm |
+| VDA streaming + Kabsch | 7.0 cm | 5.8 cm |
+| VDA streaming + PnP | 7.9 cm | 5.8 cm |

@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>G1 Cup Replays</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Archivo:wght@600;700&display=swap">
+<style>
+/* Layout: lab-notebook console — one big synced player, an episode strip, a measurement table, then the depth-model comparison. */
+:root {
+  --bg: #f3f4f1; --panel: #ffffff; --fg: #1c211e; --muted: #5d6660; --line: #d9ddd6;
+  --accent: #c8321e;           /* saucer red */
+  --vda: #2b5fa8;              /* comparison series */
+  --ok: #2f7d4f; --warn: #a76a0b; --bad: #b4271b;
+  --ok-bg: #e3f1e8; --warn-bg: #f7ecd8; --bad-bg: #f8e1de;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121513; --panel: #1b1f1c; --fg: #e6e9e4; --muted: #9aa39c; --line: #2c322e;
+  --accent: #ef5a40; --vda: #7fa7e6; --ok: #6cc391; --warn: #e2a64a; --bad: #f07b6c;
+  --ok-bg: #1d3226; --warn-bg: #3a2d16; --bad-bg: #3d1f1b; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121513; --panel: #1b1f1c; --fg: #e6e9e4; --muted: #9aa39c; --line: #2c322e;
+  --accent: #ef5a40; --vda: #7fa7e6; --ok: #6cc391; --warn: #e2a64a; --bad: #f07b6c;
+  --ok-bg: #1d3226; --warn-bg: #3a2d16; --bad-bg: #3d1f1b; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 16px 56px; display: grid; gap: 28px; }
+header { display: grid; gap: 10px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-size: clamp(28px, 4vw, 40px); line-height: 1.1; margin: 0; text-wrap: balance; }
+h1 .dot { display: inline-block; width: .55em; height: .55em; border-radius: 50%; background: var(--accent); margin-left: .25em; vertical-align: .08em; }
+.lede { max-width: 70ch; margin: 0; color: var(--muted); }
+.stats { display: flex; flex-wrap: wrap; gap: 10px 28px; font-family: var(--mono); font-size: 13px; }
+.stats b { font-family: var(--display); font-size: 22px; color: var(--fg); margin-right: 6px; font-variant-numeric: tabular-nums; }
+.stats span { color: var(--muted); }
+.player { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.player video { display: block; width: 100%; max-width: 100%; aspect-ratio: 1920 / 388; background: #000; }
+.vlabel { font-family: var(--mono); font-size: 12px; padding: 6px 16px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
+.vlabel i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 12px 16px; border-top: 1px solid var(--line); }
+.meta h2 { font-family: var(--mono); font-size: 15px; font-weight: 500; margin: 0; }
+.meta .kv { font-family: var(--mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.meta .kv em { font-style: normal; color: var(--fg); }
+.timeline { position: relative; height: 6px; background: var(--line); margin: 0 16px 14px; border-radius: 3px; }
+.timeline .seg { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--accent); opacity: .85; }
+.timeline .head { position: absolute; top: -4px; width: 2px; height: 14px; background: var(--fg); }
+.legend { font-family: var(--mono); font-size: 12px; color: var(--muted); padding: 0 16px 12px; }
+.legend i { display: inline-block; width: 10px; height: 6px; border-radius: 2px; background: var(--accent); margin-right: 6px; vertical-align: 1px; }
+.strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.ep { font-family: var(--mono); font-size: 13px; text-align: left; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--panel); color: var(--fg); cursor: pointer; display: grid; gap: 4px; }
+.ep:hover { border-color: var(--muted); }
+.ep:focus-visible, tbody tr:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ep[aria-pressed="true"] { border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
+.pill { font-size: 11px; padding: 1px 7px; border-radius: 999px; justify-self: start; white-space: nowrap; }
+.pill.ok { background: var(--ok-bg); color: var(--ok); }
+.pill.warn { background: var(--warn-bg); color: var(--warn); }
+.pill.bad { background: var(--bad-bg); color: var(--bad); }
+section { display: grid; gap: 12px; }
+section h3 { font-family: var(--display); font-size: 19px; margin: 0; }
+section > p { margin: 0; max-width: 75ch; color: var(--muted); }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 12px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child, th:last-child, td:last-child { text-align: left; }
+th { font-weight: 500; color: var(--muted); font-size: 12px; }
+tr:last-child td { border-bottom: 0; }
+tbody.click tr { cursor: pointer; }
+tbody.click tr:hover td { background: var(--bg); }
+td.m { color: var(--accent); } td.v { color: var(--vda); }
+td.better { font-weight: 600; }
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+.notes > div { min-width: 0; }
+.notes h3 { font-family: var(--display); font-size: 19px; margin: 0 0 10px; }
+.notes ul { padding-left: 20px; margin: 0; display: grid; gap: 6px; }
+.notes p, .notes li { max-width: 65ch; }
+.verdict { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--vda); border-radius: 8px; padding: 12px 16px; margin: 0; max-width: none; color: var(--fg); }
+hr { border: 0; border-top: 1px solid var(--line); margin: 8px 0; }
+code { font-family: var(--mono); font-size: 12.5px; background: var(--bg); border: 1px solid var(--line); padding: 1px 5px; border-radius: 4px; word-break: break-all; }
+pre { font-family: var(--mono); font-size: 12.5px; background: var(--bg); border: 1px solid var(--line); padding: 10px 12px; border-radius: 8px; overflow-x: auto; margin: 8px 0 0; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Video → Unitree G1 · Isaac Sim 5.1 / Isaac Lab 2.3 · v8 side grip</div>
+    <h1>Cup to red saucer, replayed on a G1<span class="dot" aria-hidden="true"></span></h1>
+    <p class="lede">Each clip shows your recording, the G1 performing the same motion in Isaac Sim, and the G1 filmed from where your head camera was. The robot now holds the cup <b>from the side, palm against the cup</b>, the way you do, instead of from above. The table, plate and mug are NVIDIA SimReady / Isaac assets. The main replays use MoGe-2 depth; the same pipeline run on Video Depth Anything depth is compared at the end.</p>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <div class="player">
+    <video id="vid" controls muted loop playsinline preload="metadata"></video>
+    <div class="meta">
+      <h2 id="title"></h2>
+      <span class="pill" id="status"></span>
+      <span class="kv">grasp <em id="g"></em></span>
+      <span class="kv">set down <em id="r"></em></span>
+      <span class="kv">mug → saucer centre <em id="p"></em></span>
+      <span class="kv">cup path vs yours <em id="cp"></em></span>
+      <span class="kv">closest hand–cup (reach / carry) <em id="hc"></em></span>
+    </div>
+    <div class="timeline" aria-hidden="true"><div class="seg" id="carry"></div><div class="head" id="head"></div></div>
+    <div class="legend"><i></i>mug in the robot's hand (grasp → set-down)</div>
+  </div>
+
+  <div class="strip" id="strip" role="group" aria-label="Episodes"></div>
+
+  <section>
+    <h3>Results per episode (MoGe-2 depth)</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Episode</th><th>Length s</th><th>Grasp s</th><th>Set-down s</th><th>Wrist err mm (mean / p95)</th><th>Mug → saucer cm</th><th>Cup path vs yours cm (p90)</th><th>Closest hand–cup mm (reach / carry)</th><th>Fingers at grasp mm (max)</th><th>Result</th></tr></thead>
+        <tbody id="rows" class="click"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="notes">
+    <div>
+      <h3>Side grip, like yours</h3>
+      <ul>
+        <li><b>Why it held from above:</b> your head camera looks down on the back of your hand. Measured that way, your palm pointed 54&ndash;68&deg; downward in every clip, and the robot copied it, so it came over the top of the cup.</li>
+        <li><b>Fix:</b> while the cup is in your hand, the robot's palm is stood upright (little-finger side down, palm facing the cup) with the smallest rotation that does it. The direction your hand faces around the cup (its heading) still comes from your video frame by frame. It eases in over 0.5 s before the grasp and out after the set-down.</li>
+        <li><b>Way in:</b> the hand comes in along the clearest straight line to its grip pose, holds there, and only then closes. The fingers open only as wide as the cup allows on the way in.</li>
+        <li>Every finger stops about 2.5 mm short of the cup's surface (checked on the render meshes), the palm about 3 mm, and the grip is chosen at least 6 mm above the table.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>How the motion was made</h3>
+      <ul>
+        <li>MediaPipe finds the 21 joints of each hand; MoGe-2 gives metric depth, the table plane and the wall; VGGT tracks the head camera so the table frame does not drift.</li>
+        <li>Your motion is scaled 0.66&times; to the G1's arm length and fed to Isaac Lab's G1 retargeter: Pink IK for the arms, dex-retargeting for the three-finger hands.</li>
+        <li>The robot's cup is corrected frame by frame to follow your cup's path, and lands on the saucer when yours does.</li>
+        <li>"Closest hand&ndash;cup" is the smallest distance from any hand part to the cup during the reach and carry. Around &minus;1 mm is the surface brushed, not the hand inside the cup.</li>
+        <li>The cup is scripted to ride in the hand between grasp and set-down; physics-only grasping needs a learned policy, and these replays can be its demonstrations.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Files</h3>
+      <p>Laptop: <code>/mnt/ntfsdata/vda_humanoid/replays</code> (MoGe-2) and <code>replays_vda</code> (VDA): videos and robot joint trajectories <code>*_g1_replay_attach.npz</code>. Both sets are in the private GitHub repo too.</p>
+      <p>Watch an episode live in Isaac Sim:</p>
+      <pre>cd ~/IsaacLab
+./isaaclab.sh -p /mnt/ntfsdata/vda_humanoid/scripts/replay_g1.py --episodes IMG_0832
+# VDA version:
+#   add --traj_dir /mnt/ntfsdata/vda_humanoid/g1_traj_vda</pre>
+    </div>
+  </section>
+
+  <hr>
+
+  <section id="compare">
+    <div class="eyebrow">Comparison</div>
+    <h3>MoGe-2 vs Video Depth Anything</h3>
+    <p>Same videos, same hand tracking (MediaPipe), same camera tracking and the same robot pipeline; only the depth model changes. Depth decides where your hand and cup are in 3D, so it decides how faithfully the robot's cup follows yours.</p>
+    <p class="verdict" id="verdict"></p>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Depth model</th><th>Cup in hand vs saucer at release, cm (median)</th><th>Resting cup drift, cm (median)</th><th></th></tr></thead>
+        <tbody id="depthrows"></tbody>
+      </table>
+    </div>
+    <p>Both columns measure the perception alone, before any robot: where your cup is when you let go compared with where the saucer is, and how much the cup appears to move while it sits still. Lower is better for both.</p>
+
+    <div class="player">
+      <video id="vm" muted loop playsinline preload="metadata" aria-label="MoGe-2 replay"></video>
+      <div class="vlabel"><i style="background:var(--accent)"></i>MoGe-2 depth</div>
+      <video id="vv" muted loop playsinline preload="metadata" aria-label="VDA replay"></video>
+      <div class="vlabel"><i style="background:var(--vda)"></i>Video Depth Anything depth</div>
+      <div class="meta">
+        <h2 id="ctitle"></h2>
+        <button type="button" class="ep" id="cplay" style="grid-auto-flow:column">Play both</button>
+        <span class="kv" id="cnote"></span>
+      </div>
+    </div>
+    <div class="strip" id="cstrip" role="group" aria-label="Comparison episodes"></div>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Episode</th><th>Mug → saucer cm<br>MoGe / VDA</th><th>Cup path vs yours cm p90<br>MoGe / VDA</th><th>Closest hand–cup mm reach<br>MoGe / VDA</th><th>Closest hand–cup mm carry<br>MoGe / VDA</th><th>Wrist err p95 mm<br>MoGe / VDA</th><th>VDA result</th></tr></thead>
+        <tbody id="crows" class="click"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+const EP = /*EPM*/[];
+const EPV = /*EPV*/[];
+const DEPTH = /*DEPTH*/[];
+const EMBED = /*EMBED*/{};
+const $ = id => document.getElementById(id);
+const fx = (v, d = 1) => (v === null || v === undefined || Number.isNaN(v)) ? "–" : Number(v).toFixed(d);
+const status = e => !e.ok ? ["bad", "Failed"] : ((e.path > 3 || e.p95 > 15) ? ["warn", "Placed · joint-limited"] : ["ok", "Placed"]);
+const short = c => c === "ok" ? "placed" : c === "warn" ? "joint-limited" : "failed";
+const med = a => { const s = a.filter(x => x !== null && x !== undefined).sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; };
+
+// ---- video loading: embedded (standalone file) or fetched published file played from a blob URL
+const blobs = {};
+async function setVideo(el, set, clip, play) {
+  const key = set + ":" + clip;
+  el.dataset.want = key;
+  let src = EMBED[key];
+  if (!src) {
+    const path = `${set === "m" ? "videos" : "videos_vda"}/${clip}_compare.mp4`;
+    try {
+      if (!blobs[key]) { const r = await fetch(path); if (!r.ok) throw new Error(r.status); blobs[key] = URL.createObjectURL(await r.blob()); }
+      src = blobs[key];
+    } catch (_) { src = path; }
+  }
+  if (el.dataset.want !== key) return;
+  el.src = src;
+  if (play) el.play().catch(() => {});
+}
+
+// ---- main section (MoGe-2)
+const vid = $("vid"); let cur = null;
+const placed = EP.filter(e => e.ok);
+$("stats").innerHTML =
+  `<div><b>${placed.length}/${EP.length}</b><span>episodes with the mug on the saucer</span></div>` +
+  `<div><b>${fx(Math.min(...EP.filter(e => e.ok).map(e => Math.min(e.reach, e.carry))))} mm</b><span>closest any hand part gets to the cup surface</span></div>` +
+  `<div><b>${fx(med(placed.map(e => e.place)))} cm</b><span>median mug offset from saucer centre</span></div>` +
+  `<div><b>${fx(med(placed.map(e => e.path)))} cm</b><span>median gap, robot's cup path vs yours (p90)</span></div>`;
+
+function select(i, play) {
+  const e = EP[i]; cur = e;
+  setVideo(vid, "m", e.clip, play);
+  $("title").textContent = e.clip;
+  const [cls, txt] = status(e); const st = $("status"); st.className = "pill " + cls; st.textContent = txt;
+  $("g").textContent = fx(e.grasp, 2) + " s"; $("r").textContent = fx(e.release, 2) + " s";
+  $("p").textContent = `${fx(e.place)} cm`; $("cp").textContent = `${fx(e.path)} cm`; $("hc").textContent = `${fx(e.reach)} / ${fx(e.carry)} mm`;
+  const c = $("carry"); c.style.left = (100 * e.grasp / e.dur) + "%"; c.style.width = (100 * (e.release - e.grasp) / e.dur) + "%";
+  document.querySelectorAll("#strip .ep").forEach((b, j) => b.setAttribute("aria-pressed", j === i ? "true" : "false"));
+  try { localStorage.setItem("g1ep", String(i)); } catch (_) {}
+}
+vid.addEventListener("timeupdate", () => { if (cur) $("head").style.left = Math.min(100, 100 * vid.currentTime / (vid.duration || cur.dur)) + "%"; });
+EP.forEach((e, i) => {
+  const [cls, txt] = status(e);
+  const b = document.createElement("button"); b.className = "ep"; b.type = "button";
+  b.innerHTML = `${e.clip.replace("IMG_", "")}<span class="pill ${cls}">${short(cls)}</span>`;
+  b.setAttribute("aria-label", `${e.clip}: ${txt}`);
+  b.addEventListener("click", () => select(i, true));
+  $("strip").appendChild(b);
+  const tr = document.createElement("tr"); tr.tabIndex = 0;
+  tr.innerHTML = `<td>${e.clip}</td><td>${fx(e.dur)}</td><td>${fx(e.grasp, 2)}</td><td>${fx(e.release, 2)}</td>` +
+    `<td>${fx(e.err)} / ${fx(e.p95)}</td><td>${fx(e.place)}</td><td>${fx(e.path)}</td><td>${fx(e.reach)} / ${fx(e.carry)}</td><td>${fx(e.fing)}</td><td><span class="pill ${cls}">${txt}</span></td>`;
+  const go = () => { select(i, true); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  tr.addEventListener("click", go); tr.addEventListener("keydown", ev => { if (ev.key === "Enter") go(); });
+  $("rows").appendChild(tr);
+});
+let start = 0;
+try { const s = parseInt(localStorage.getItem("g1ep"), 10); if (s >= 0 && s < EP.length) start = s; } catch (_) {}
+select(start, false);
+
+// ---- comparison section
+const best = Math.min(...DEPTH.map(d => d.rel));
+DEPTH.forEach(d => {
+  const tr = document.createElement("tr");
+  tr.innerHTML = `<td>${d.name}</td><td class="${d.rel === best ? "better" : ""}">${fx(d.rel)}</td><td>${fx(d.drift)}</td><td>${d.rel === best ? '<span class="pill ok">most accurate</span>' : ""}</td>`;
+  $("depthrows").appendChild(tr);
+});
+const V = Object.fromEntries(EPV.map(e => [e.clip, e]));
+const both = EP.filter(e => V[e.clip] && V[e.clip].ok && e.ok);
+const vPlaced = EPV.filter(e => e.ok).length;
+$("verdict").innerHTML = `<b>Verdict:</b> MoGe-2 stays the main depth model. In perception alone it puts your cup ${fx(DEPTH[0].rel)} cm from the saucer at release (median) against ${fx(DEPTH[1].rel)} cm for VDA, and its resting cup drifts less. ` +
+  `On the robot both sets place the mug (MoGe-2 ${placed.length}/${EP.length}, VDA ${vPlaced}/${EPV.length}), because the robot's cup is steered onto the saucer either way, but with VDA the path being followed is a less accurate copy of yours.`;
+const vm = $("vm"), vv = $("vv"); let ccur = null;
+function cselect(clip, play) {
+  ccur = clip; $("ctitle").textContent = clip;
+  const ve = V[clip];
+  $("cnote").textContent = !ve || !ve.ok ? `VDA: ${ve && ve.why ? ve.why : "not replayed"}` : "";
+  setVideo(vm, "m", clip, play);
+  if (ve && ve.ok) { vv.hidden = false; vv.nextElementSibling.hidden = false; setVideo(vv, "v", clip, play); }
+  else { vv.removeAttribute("src"); vv.hidden = true; vv.nextElementSibling.hidden = true; }
+  document.querySelectorAll("#cstrip .ep").forEach(b => b.setAttribute("aria-pressed", b.dataset.clip === clip ? "true" : "false"));
+}
+$("cplay").addEventListener("click", () => {
+  const vids = [vm, vv].filter(v => !v.hidden && v.src);
+  if (vids.every(v => !v.paused)) { vids.forEach(v => v.pause()); return; }
+  vids.forEach(v => { v.currentTime = 0; v.play().catch(() => {}); });
+});
+EP.forEach(e => {
+  const ve = V[e.clip];
+  const [cls] = ve ? status(ve) : ["bad"];
+  const b = document.createElement("button"); b.className = "ep"; b.type = "button"; b.dataset.clip = e.clip;
+  b.innerHTML = `${e.clip.replace("IMG_", "")}<span class="pill ${cls}">VDA ${short(cls)}</span>`;
+  b.addEventListener("click", () => cselect(e.clip, true));
+  $("cstrip").appendChild(b);
+  const tr = document.createElement("tr"); tr.tabIndex = 0;
+  const pair = (a, b2, d, lowerBetter = true) => {
+    const ok = a !== null && b2 !== null && a !== undefined && b2 !== undefined;
+    const mb = ok && (lowerBetter ? a < b2 : a > b2), vb = ok && (lowerBetter ? b2 < a : b2 > a);
+    return `<td><span class="${mb ? "better" : ""}" style="color:var(--accent)">${fx(a, d)}</span> / <span class="${vb ? "better" : ""}" style="color:var(--vda)">${fx(b2, d)}</span></td>`;
+  };
+  const vo = ve && ve.ok ? ve : {};
+  const [vcls, vtxt] = ve ? status(ve) : ["bad", "Failed"];
+  tr.innerHTML = `<td>${e.clip}</td>` + pair(e.place, vo.place) + pair(e.path, vo.path) + pair(e.reach, vo.reach, 1, false) +
+    pair(e.carry, vo.carry, 1, false) + pair(e.p95, vo.p95) + `<td><span class="pill ${vcls}">${ve && ve.why ? "Failed · " + ve.why : vtxt}</span></td>`;
+  const go = () => { cselect(e.clip, true); $("compare").scrollIntoView({ behavior: "smooth" }); };
+  tr.addEventListener("click", go); tr.addEventListener("keydown", ev => { if (ev.key === "Enter") go(); });
+  $("crows").appendChild(tr);
+});
+cselect(EP[0].clip, false);
+</script>
+</body>
+</html>
